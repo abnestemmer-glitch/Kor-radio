@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="da">
 <head>
@@ -6,49 +8,90 @@
 <title>Koralbum · Open Voices Allerød</title>
 <style>
 * { box-sizing: border-box }
-body { margin: 0; background: #111827; color: #f8fafc; font: 1rem system-ui, sans-serif }
-main { width: min(100% - 2rem, 44rem); margin: 3rem auto }
-small { color: #cbd5e1 }
-h1 { margin: .4rem 0 1.5rem; font-size: clamp(2rem, 7vw, 3.5rem) }
-a { color: #fde68a }
-section { margin-top: 1.5rem; padding: 1.25rem; background: #1e293b; border-radius: 1rem }
-h2 { margin: 0 0 1rem }
-select, button { font: inherit; border: 0; border-radius: .5rem; padding: .65rem .8rem }
-select { width: 100%; margin-top: .5rem }
-button { cursor: pointer; background: #fde68a; color: #172033 }
-button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px }
-audio { width: 100%; display: block }
-ol { padding-left: 2rem }
+body { margin: 0; background: #e9e1d3; color: #24201d; font: 1rem system-ui, sans-serif }
+main { width: min(100% - 2rem, 55rem); margin: clamp(1.25rem, 5vw, 3rem) auto }
+header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem }
+header small { color: #5a4940; font-weight: 650 }
+h1 { margin: .2rem 0 0; font: 700 clamp(2.5rem, 8vw, 4rem)/1 Georgia, serif }
+a { color: inherit; text-underline-offset: .2em }
+label { font-weight: 650 }
+select, button { font: inherit; min-height: 2.75rem; border-radius: .4rem; padding: .6rem .85rem }
+select { width: 100%; margin-top: .4rem; border: 1px solid #756759; background: #fffaf0; color: #24201d }
+section { margin-top: 1rem; padding: clamp(1rem, 4vw, 2rem); background: #302622; color: #fff5e3; border: 1px solid #4d392f; border-radius: 1rem; box-shadow: 0 .75rem 2rem #33241d29 }
+.deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(1rem, 4vw, 2rem); align-items: center }
+.cover { display: grid; place-items: center; position: relative; aspect-ratio: 1; background: #5c352c radial-gradient(ellipse at top, #895847, transparent 70%); border: 1px solid #b18365; border-radius: .55rem; overflow: hidden }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.cover span { color: #ffddaa; font: 700 clamp(1.5rem, 5vw, 2.75rem)/1 Georgia, serif; text-align: center; padding: 1rem }
+.cover img[hidden] { display: none }
+h2 { margin: 0; font: 700 clamp(1.35rem, 4vw, 2rem)/1.15 Georgia, serif }
+#album-info, #recording-info, #track-info, #status { color: #edceb2 }
+#current { margin: .4rem 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere }
+#recording-info, #track-info, #album-info { margin: .45rem 0 .75rem }
+#now-playing { margin: 1rem 0 0; color: #ffdb9d; font-size: .82rem; font-weight: 650 }
+button { cursor: pointer; border: 0; background: #f7c77f; color: #302622; font-weight: 650 }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #3e94ad; outline-offset: 3px }
+audio { display: block; width: 100%; margin-top: .75rem }
+ol { padding-left: 1.8rem; margin: .9rem 0 0 }
 li { padding: .2rem 0 }
-li button { width: 100%; text-align: left; background: #334155; color: #fff }
-li button[aria-current="true"] { background: #fde68a; color: #172033 }
-#status { min-height: 1.5em }
+li button { width: 100%; text-align: left; background: #46362e; color: #fff5e3; font-weight: 500 }
+li button[aria-current="true"] { background: #f7c77f; color: #302622; font-weight: 700 }
+#status:empty { display: none }
+@media (max-width: 39rem) {
+  .deck { grid-template-columns: 1fr }
+  .cover { width: min(100%, 16rem); margin-inline: auto }
+}
 </style>
 </head>
 <body>
 <main>
-<small>Open Voices Allerød</small>
-<h1>Koralbum</h1>
-<a href="./index.html">Tilbage til korradioen</a>
+<header>
+  <div><small>Open Voices Allerød</small><h1>Koralbum</h1></div>
+  <a href="./index.html">Tilbage til korradioen</a>
+</header>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
 <label for="albums">Vælg en koraften</label>
 <select id="albums"></select>
 <section aria-labelledby="title">
-<h2 id="title"></h2>
-<button id="play" type="button">Afspil hele albummet</button>
-<p id="current"></p>
-<audio id="audio" controls preload="none" aria-label="Albumafspiller"></audio>
-<p id="status" role="status"></p>
+<div class="deck">
+  <div class="cover">
+    <span id="cover-fallback" aria-hidden="true">Open Voices</span>
+    <img id="cover" alt="" hidden>
+  </div>
+  <div>
+    <h2 id="title"></h2>
+    <p id="album-info"></p>
+    <button id="play" type="button">Afspil hele albummet</button>
+    <p id="now-playing" hidden>Valgt nummer</p>
+    <p id="current" aria-live="polite"></p>
+    <p id="recording-info"></p>
+    <p id="track-info"></p>
+    <audio id="audio" controls preload="none" aria-label="Albumafspiller"></audio>
+    <p id="status" role="status"></p>
+  </div>
+</div>
 <ol id="tracks"></ol>
 </section>
 </div>
 </main>
+<script id="album-files" type="application/json">
+[
+{%- assign separator = '' -%}
+{%- for file in site.static_files -%}
+  {%- assign prefix = file.path | slice: 0, 8 -%}
+  {%- if prefix == '/albums/' -%}
+    {{ separator }}{{ file.path | remove_first: '/' | jsonify }}
+    {%- assign separator = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+]
+</script>
+<script id="id3-reader" defer src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <script>
 // Tilføj en koraften ved at kopiere en post og ændre id, titel og spor.
 // Sporene afspilles i den rækkefølge, de står her.
 // Brug de samme filstier som i korradioens index.html.
-const albums = [
+const archivedAlbums = [
   {
     "id": "2026-11-18",
     "title": "Koraften · 18. november 2026",
@@ -159,14 +202,140 @@ const albums = [
   }
 ];
 
+
+// GitHub Pages builds the file list from the albums directory.
+function loadFolderAlbums(paths) {
+  const evenings = new Map();
+  const dateFormat = new Intl.DateTimeFormat('da-DK', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  });
+  const compareTracks = new Intl.Collator('da', { numeric: true });
+  for (const path of paths) {
+    const match = /^albums\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.mp3$/i.exec(path);
+    if (!match) continue;
+    const [, id, filename] = match;
+    const date = new Date(id + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== id) continue;
+    if (!evenings.has(id)) {
+      evenings.set(id, { id, title: 'Koraften · ' + dateFormat.format(date), tracks: [] });
+    }
+    evenings.get(id).tracks.push({
+      filename,
+      title: filename.replace(/^\d+[ ._-]+/, '').replaceAll('_', ' ').trim() || filename,
+      src: './' + path.split('/').map(encodeURIComponent).join('/')
+    });
+  }
+  for (const evening of evenings.values()) {
+    evening.tracks.sort((a, b) => compareTracks.compare(a.filename, b.filename));
+  }
+  return evenings;
+}
+
+let folderPaths = [];
+try {
+  const manifest = JSON.parse(document.querySelector('#album-files').textContent);
+  if (Array.isArray(manifest)) folderPaths = manifest.filter(path => typeof path === 'string');
+} catch {
+  // When opened directly from disk, only the albums below are available.
+}
+const folderAlbums = loadFolderAlbums(folderPaths);
+for (const album of archivedAlbums) {
+  if (!folderAlbums.has(album.id)) folderAlbums.set(album.id, album);
+}
+// Prefer cover.jpg if the album folder contains more than one supported cover.
+for (const path of [...folderPaths].sort()) {
+  const match = /^albums\/(\d{4}-\d{2}-\d{2})\/cover\.(jpg|jpeg|png|webp)$/i.exec(path);
+  const evening = match && folderAlbums.get(match[1]);
+  if (evening && !evening.cover) {
+    evening.cover = './' + path.split('/').map(encodeURIComponent).join('/');
+  }
+}
+const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id));
+
 const select = document.querySelector('#albums');
 const audio = document.querySelector('#audio');
 const list = document.querySelector('#tracks');
 const status = document.querySelector('#status');
 const current = document.querySelector('#current');
+const cover = document.querySelector('#cover');
+const coverFallback = document.querySelector('#cover-fallback');
+const trackInfo = document.querySelector('#track-info');
+const recordingInfo = document.querySelector('#recording-info');
+const readerScript = document.querySelector('#id3-reader');
+const tagReaderReady = new Promise(resolve => {
+  if (window.jsmediatags) resolve(window.jsmediatags);
+  else {
+    readerScript.addEventListener('load', () => resolve(window.jsmediatags), { once: true });
+    readerScript.addEventListener('error', () => resolve(null), { once: true });
+  }
+});
+const selectedTrack = document.querySelector('#now-playing');
+const artist = 'Open Voices Allerød';
 let album;
 let trackIndex = -1;
 let playbackRequest = 0;
+let pictureUrl;
+
+function showCover(src, title) {
+  if (pictureUrl && pictureUrl !== src) {
+    URL.revokeObjectURL(pictureUrl);
+    pictureUrl = undefined;
+  }
+  if (src && cover.getAttribute('src') === src) return;
+  cover.hidden = true;
+  coverFallback.hidden = false;
+  cover.removeAttribute('src');
+  if (src) {
+    cover.alt = 'Cover til ' + title;
+    cover.src = src;
+  }
+}
+
+function showTrackMetadata(track, tags = {}) {
+  const songTitle = tags.title?.trim() || track.title;
+  const performer = tags.artist?.trim() || artist;
+  const recording = tags.album?.trim() || album.title;
+  current.textContent = songTitle;
+  recordingInfo.textContent = [performer, recording, tags.year, tags.genre]
+    .filter(Boolean).join(' · ');
+  list.children[trackIndex].firstElementChild.textContent = songTitle;
+
+  const picture = tags.picture;
+  let artwork = album.cover;
+  if (picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
+    const blob = new Blob([Uint8Array.from(picture.data)], { type: picture.format });
+    const embeddedCover = URL.createObjectURL(blob);
+    showCover(embeddedCover, recording);
+    pictureUrl = embeddedCover;
+    artwork = embeddedCover;
+  } else {
+    showCover(artwork, recording);
+  }
+  if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: songTitle,
+      artist: performer,
+      album: recording,
+      artwork: artwork ? [{ src: new URL(artwork, location.href).href }] : []
+    });
+  }
+}
+
+async function loadTrackMetadata(track, request) {
+  const reader = await tagReaderReady;
+  if (!reader || request !== playbackRequest) return;
+  try {
+    const tags = await new Promise(resolve => {
+      reader.read(new URL(track.src, location.href).href, {
+        onSuccess: result => resolve(result.tags),
+        onError: () => resolve(null)
+      });
+    });
+    if (tags && request === playbackRequest) showTrackMetadata(track, tags);
+  } catch {
+    // Unreadable tags leave the file name and album artwork in place.
+  }
+}
 
 function showAlbum() {
   playbackRequest++;
@@ -177,7 +346,13 @@ function showAlbum() {
   status.textContent = '';
   album = albums.find(entry => entry.id === select.value);
   document.querySelector('#title').textContent = album.title;
-  current.textContent = album.tracks.length + ' numre';
+  document.querySelector('#album-info').textContent = artist + ' · ' + album.tracks.length + ' numre';
+  showCover(album.cover, album.title);
+  selectedTrack.hidden = true;
+  current.textContent = '';
+  recordingInfo.textContent = '';
+  trackInfo.textContent = '';
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
   list.replaceChildren();
   album.tracks.forEach((track, index) => {
     const row = document.createElement('li');
@@ -194,7 +369,10 @@ async function playTrack(index) {
   const request = ++playbackRequest;
   trackIndex = index;
   const track = album.tracks[index];
-  current.textContent = (index + 1) + ' af ' + album.tracks.length + ' · ' + track.title;
+  selectedTrack.hidden = false;
+  showTrackMetadata(track);
+  trackInfo.textContent = 'Spor ' + (index + 1) + ' af ' + album.tracks.length;
+  void loadTrackMetadata(track, request);
   status.textContent = '';
   for (const [position, button] of [...list.querySelectorAll('button')].entries()) {
     if (position === index) button.setAttribute('aria-current', 'true');
@@ -221,6 +399,23 @@ if (albums.length) {
   document.querySelector('#empty').hidden = true;
   for (const entry of albums) select.add(new Option(entry.title, entry.id));
 
+  cover.addEventListener('load', () => {
+    cover.hidden = false;
+    coverFallback.hidden = true;
+  });
+  cover.addEventListener('error', () => {
+    if (pictureUrl) showCover(album.cover, album.title);
+    else {
+      cover.hidden = true;
+      coverFallback.hidden = false;
+    }
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    if (trackIndex < 0 || !Number.isFinite(audio.duration)) return;
+    const seconds = Math.floor(audio.duration);
+    const duration = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    trackInfo.textContent = 'Spor ' + (trackIndex + 1) + ' af ' + album.tracks.length + ' · ' + duration;
+  });
   openLinkedAlbum();
   addEventListener('popstate', openLinkedAlbum);
   select.addEventListener('change', () => {
