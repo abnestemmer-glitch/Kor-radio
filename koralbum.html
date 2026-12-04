@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koralbum · Open Voices Allerød</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #111827; color: #f8fafc; font: 1rem system-ui, sans-serif }
+main { width: min(100% - 2rem, 44rem); margin: 3rem auto }
+small { color: #cbd5e1 }
+h1 { margin: .4rem 0 1.5rem; font-size: clamp(2rem, 7vw, 3.5rem) }
+a { color: #fde68a }
+section { margin-top: 1.5rem; padding: 1.25rem; background: #1e293b; border-radius: 1rem }
+h2 { margin: 0 0 1rem }
+select, button { font: inherit; border: 0; border-radius: .5rem; padding: .65rem .8rem }
+select { width: 100%; margin-top: .5rem }
+button { cursor: pointer; background: #fde68a; color: #172033 }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px }
+audio { width: 100%; display: block }
+ol { padding-left: 2rem }
+li { padding: .2rem 0 }
+li button { width: 100%; text-align: left; background: #334155; color: #fff }
+li button[aria-current="true"] { background: #fde68a; color: #172033 }
+#status { min-height: 1.5em }
+</style>
+</head>
+<body>
+<main>
+<small>Open Voices Allerød</small>
+<h1>Koralbum</h1>
+<a href="./index.html">Tilbage til korradioen</a>
+<p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
+<div id="catalog" hidden>
+<label for="albums">Vælg en koraften</label>
+<select id="albums"></select>
+<section aria-labelledby="title">
+<h2 id="title"></h2>
+<button id="play" type="button">Afspil hele albummet</button>
+<p id="current"></p>
+<audio id="audio" controls preload="none" aria-label="Albumafspiller"></audio>
+<p id="status" role="status"></p>
+<ol id="tracks"></ol>
+</section>
+</div>
+</main>
+<script>
+// Tilføj en koraften ved at kopiere en post og ændre id, titel og spor.
+// Sporene afspilles i den rækkefølge, de står her.
+// Brug de samme filstier som i korradioens index.html.
+const albums = [
+  {
+    "id": "2026-11-18",
+    "title": "Koraften · 18. november 2026",
+    "tracks": [
+      {
+        "title": "Varm-up",
+        "src": "./01-Varm-up 18 november 2026.mp3"
+      },
+      {
+        "title": "Babylon",
+        "src": "./02-Babylon 18 november 2026.mp3"
+      },
+      {
+        "title": "Dudududu",
+        "src": "./03-Dudududu 18 november 2026.mp3"
+      },
+      {
+        "title": "Jeg´I Live",
+        "src": "./04-Jeg´I Live 18 november 2026.mp3"
+      },
+      {
+        "title": "En Drøm Om Et Menneske",
+        "src": "./05-En Drøm Om Et Menneske 18 november 2026.mp3"
+      },
+      {
+        "title": "Save Me",
+        "src": "./06-Save Me 18 november 2026.mp3"
+      },
+      {
+        "title": "GM Medley",
+        "src": "./07-GM Medley 18 november 2026.mp3"
+      },
+      {
+        "title": "Under Din Sne",
+        "src": "./08-Under Din Sne 18 november 2026.mp3"
+      },
+      {
+        "title": "Weather With You (Beatbox edition)",
+        "src": "./09-Weather With You (Beatbox edition) 18 november 2026.mp3"
+      },
+      {
+        "title": "Graceland",
+        "src": "./10-Graceland 18 november 2026.mp3"
+      },
+      {
+        "title": "Jeg Tar Imod",
+        "src": "./11-Jeg Tar Imod 18 november 2026.mp3"
+      },
+      {
+        "title": "Love Will Keep Us Together",
+        "src": "./12-Love Will Keep Us Together 18 november 2026.mp3"
+      },
+      {
+        "title": "I Morgen Er Der Osse en dag",
+        "src": "./13-I Morgen Er Der Osse en dag 18 november 2026.mp3"
+      }
+    ]
+  },
+  {
+    "id": "2026-10-28",
+    "title": "Koraften · 28. oktober 2026",
+    "tracks": [
+      {
+        "title": "Va Va va Varm Up",
+        "src": "./01-Va Va va Varm Up 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Weather With You",
+        "src": "./02-Weather With You 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Jeg I Live",
+        "src": "./03-Jeg I Live 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Under Din Sne",
+        "src": "./04-Under Din Sne 28 oktober 2026.mp3"
+      },
+      {
+        "title": "En Drøm Om Et Menneske",
+        "src": "./05-En Drøm Om Et Menneske 28 oktober 2026.mp3"
+      },
+      {
+        "title": "GM Medley",
+        "src": "./06-GM Medley 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Save Me",
+        "src": "./07-Save Me 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Love Will Keep Us Together",
+        "src": "./08-Love Will Keep Us Together 28 oktober 2026.mp3"
+      },
+      {
+        "title": "As Long As You Love Me",
+        "src": "./09-As Long As You Love Me 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Graceland",
+        "src": "./10-Graceland 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Efterår",
+        "src": "./11-Efterår 28 oktober 2026.mp3"
+      }
+    ]
+  }
+];
+
+const select = document.querySelector('#albums');
+const audio = document.querySelector('#audio');
+const list = document.querySelector('#tracks');
+const status = document.querySelector('#status');
+const current = document.querySelector('#current');
+let album;
+let trackIndex = -1;
+let playbackRequest = 0;
+
+function showAlbum() {
+  playbackRequest++;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  trackIndex = -1;
+  status.textContent = '';
+  album = albums.find(entry => entry.id === select.value);
+  document.querySelector('#title').textContent = album.title;
+  current.textContent = album.tracks.length + ' numre';
+  list.replaceChildren();
+  album.tracks.forEach((track, index) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = track.title;
+    button.addEventListener('click', () => playTrack(index));
+    row.append(button);
+    list.append(row);
+  });
+}
+
+async function playTrack(index) {
+  const request = ++playbackRequest;
+  trackIndex = index;
+  const track = album.tracks[index];
+  current.textContent = (index + 1) + ' af ' + album.tracks.length + ' · ' + track.title;
+  status.textContent = '';
+  for (const [position, button] of [...list.querySelectorAll('button')].entries()) {
+    if (position === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  audio.src = track.src;
+  try {
+    await audio.play();
+  } catch {
+    if (request === playbackRequest && !audio.error) {
+      status.textContent = 'Tryk på afspilningsknappen under sangtitlen for at fortsætte.';
+    }
+  }
+}
+
+function openLinkedAlbum() {
+  const id = new URLSearchParams(location.search).get('album');
+  select.value = albums.some(entry => entry.id === id) ? id : albums[0].id;
+  showAlbum();
+}
+
+if (albums.length) {
+  document.querySelector('#catalog').hidden = false;
+  document.querySelector('#empty').hidden = true;
+  for (const entry of albums) select.add(new Option(entry.title, entry.id));
+
+  openLinkedAlbum();
+  addEventListener('popstate', openLinkedAlbum);
+  select.addEventListener('change', () => {
+    const link = new URL(location.href);
+    link.searchParams.set('album', select.value);
+    history.pushState(null, '', link);
+    showAlbum();
+  });
+
+  document.querySelector('#play').addEventListener('click', () => playTrack(0));
+  audio.addEventListener('ended', () => {
+    if (trackIndex < 0) return;
+    if (trackIndex + 1 < album.tracks.length) playTrack(trackIndex + 1);
+    else status.textContent = 'Albummet er færdigspillet.';
+  });
+  audio.addEventListener('error', () => {
+    if (trackIndex >= 0) status.textContent = 'Sangen kunne ikke hentes. Vælg et andet nummer, eller prøv igen.';
+  });
+}
+</script>
+</body>
+</html>
