@@ -1,1082 +1,574 @@
+---
+---
 <!doctype html>
 <html lang="da">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>His Master’s Open Voices – Kor-radio (Compact)</title>
-
-  <style>
-    :root{
-      --bg:#f3efe7;
-      --wood1:#8a5632;
-      --wood2:#6f4022;
-      --wood3:#5a3118;
-
-      --frame:#f1eef2;
-      --frame2:#ded8dc;
-
-      --glass1:#e7e1d6;
-      --glass2:#cfc6b6;
-
-      --speaker1:#d8c49b;
-      --speaker2:#c9b07c;
-
-      --ink:#1a1410;
-      --muted:#6a5a4c;
-
-      --accent:#9c1b1b;
-      --shadow: 0 20px 50px rgba(0,0,0,.22);
-
-      --r: 22px;
-    }
-
-    *{ box-sizing:border-box; }
-    html, body { height: 100%; }
-    body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      background: radial-gradient(1200px 600px at 30% 0%, #fff, transparent 60%),
-                  linear-gradient(180deg, #fbf7ef, var(--bg));
-      color: var(--ink);
-      padding: 12px;
-      display:flex;
-      justify-content:center;
-    }
-
-    /* Mobile-first: radio first, playlist under */
-    .wrap{
-      width:min(980px, 100%);
-      display:grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items:start;
-    }
-
-    @media (min-width: 980px){
-      body{ padding: 22px; }
-      .wrap{
-        grid-template-columns: 1.25fr .75fr;
-        gap: 18px;
-      }
-    }
-
-    /* ===== RADIO CABINET ===== */
-    .cabinet{
-      border-radius: 28px;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,.18), transparent 45%),
-        linear-gradient(135deg, var(--wood1), var(--wood2) 55%, var(--wood3));
-      border: 1px solid rgba(0,0,0,.25);
-      box-shadow: var(--shadow);
-      position:relative;
-      overflow:hidden;
-      padding: 10px;
-    }
-
-    .cabinet::before{
-      content:"";
-      position:absolute; inset:0;
-      background:
-        repeating-linear-gradient(90deg,
-          rgba(0,0,0,.05) 0 2px,
-          rgba(255,255,255,.02) 2px 6px,
-          rgba(0,0,0,.03) 6px 11px);
-      opacity:.35;
-      mix-blend-mode:multiply;
-      pointer-events:none;
-    }
-
-    .radioInner{
-      position:relative;
-      z-index:1;
-      border-radius: 22px;
-      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.04));
-      border: 1px solid rgba(255,255,255,.18);
-      padding: 10px;
-    }
-
-    .topBar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      user-select:none;
-    }
-    .brandPill{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.16);
-      border: 1px solid rgba(0,0,0,.18);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
-      min-width:0;
-      flex: 1 1 auto;
-    }
-    .badge{
-      width: 32px; height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, var(--frame), var(--frame2));
-      border: 1px solid rgba(0,0,0,.22);
-      display:grid;
-      place-items:center;
-      font-weight: 900;
-      color: rgba(0,0,0,.62);
-      letter-spacing:.08em;
-      text-shadow: 0 1px 0 rgba(255,255,255,.55);
-      flex:0 0 auto;
-    }
-    .brandTxt{ min-width:0; }
-    .brandTxt b{
-      display:block;
-      font-size: 12px;
-      letter-spacing:.16em;
-      text-transform:uppercase;
-      color: rgba(255,255,255,.88);
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-    .brandTxt span{
-      display:block;
-      font-size: 12px;
-      color: rgba(255,255,255,.70);
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-
-    .powerBtn{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,0,0,.20);
-      background: linear-gradient(180deg, var(--frame), var(--frame2));
-      box-shadow: 0 10px 18px rgba(0,0,0,.22);
-      cursor:pointer;
-      user-select:none;
-      font-weight: 900;
-      color: rgba(0,0,0,.68);
-      flex: 0 0 auto;
-      white-space:nowrap;
-    }
-    .powerDot{
-      width: 10px; height: 10px; border-radius:999px;
-      background: rgba(0,0,0,.25);
-      box-shadow: inset 0 2px 6px rgba(0,0,0,.25);
-    }
-    .powerOn .powerDot{
-      background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(156,27,27,.15), 0 8px 18px rgba(156,27,27,.28);
-    }
-
-    /* ===== COMPACT WINDOWS =====
-       Mobile-first: always side-by-side if possible, otherwise stacked.
-       We use small aspect ratios so they don't get too tall. */
-    .windows{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 420px){
-      .windows{ grid-template-columns: 1fr; }
-    }
-
-    .windowFrame{
-      border-radius: 18px;
-      background: linear-gradient(180deg, var(--frame), var(--frame2));
-      border: 1px solid rgba(0,0,0,.20);
-      box-shadow: inset 0 2px 0 rgba(255,255,255,.45);
-      padding: 8px;
-      overflow:hidden;
-    }
-    .windowInset{
-      border-radius: 14px;
-      border: 1px solid rgba(0,0,0,.18);
-      box-shadow: inset 0 10px 22px rgba(0,0,0,.10);
-      overflow:hidden;
-      background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.06));
-    }
-
-    .speaker{
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255,255,255,.16), transparent 45%),
-        repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, rgba(255,255,255,.05) 1px 6px),
-        repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 1px, rgba(255,255,255,.03) 1px 7px),
-        linear-gradient(180deg, var(--speaker1), var(--speaker2));
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding: 10px;
-      aspect-ratio: 16 / 10;
-      min-height: 120px;
-    }
-
-    .logoPlate{
-      width: 94%;
-      border-radius: 12px;
-      background: rgba(255,255,255,.18);
-      border: 1px solid rgba(0,0,0,.18);
-      padding: 8px 10px;
-      text-align:center;
-    }
-    .logoText{
-      font-family: "Georgia", "Times New Roman", serif;
-      text-transform:uppercase;
-      letter-spacing:.14em;
-      font-weight: 800;
-      font-size: 12px;
-      color: rgba(0,0,0,.65);
-      line-height:1.15;
-    }
-    .logoSub{
-      margin-top: 6px;
-      font-family: "Georgia", "Times New Roman", serif;
-      letter-spacing:.12em;
-      font-size: 10px;
-      color: rgba(0,0,0,.55);
-    }
-
-    .tuner{
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255,255,255,.35), transparent 55%),
-        linear-gradient(180deg, var(--glass1), var(--glass2));
-      padding: 10px;
-      aspect-ratio: 16 / 10;
-      min-height: 120px;
-      user-select:none;
-    }
-
-    .tunerTop{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap: 10px;
-      font-family: "Georgia", "Times New Roman", serif;
-      font-size: 10px;
-      letter-spacing:.10em;
-      color: rgba(0,0,0,.58);
-      text-transform:uppercase;
-    }
-    .tunerMid{
-      margin-top: 8px;
-      border-radius: 12px;
-      background: rgba(255,255,255,.18);
-      border: 1px solid rgba(0,0,0,.18);
-      padding: 8px;
-      position:relative;
-      overflow:hidden;
-    }
-    .scale{
-      display:flex;
-      justify-content:space-between;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing:.08em;
-      color: rgba(0,0,0,.62);
-    }
-    .ticks{
-      margin-top: 6px;
-      height: 14px;
-      background: repeating-linear-gradient(90deg, rgba(0,0,0,.55) 0 1px, transparent 1px 8px);
-      opacity:.55;
-      border-radius: 6px;
-    }
-    .needle{
-      position:absolute;
-      top: 6px;
-      bottom: 6px;
-      width: 2px;
-      left: 10px;
-      background: var(--accent);
-      box-shadow: 0 0 0 1px rgba(255,255,255,.55);
-      border-radius: 2px;
-      pointer-events:none;
-    }
-    .tunerBottom{ display:none; } /* compact: hidden */
-
-    /* ===== CONTROLS (compact) ===== */
-    .controlRow{
-      margin-top: 10px;
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap: 10px;
-      flex-wrap:wrap;
-    }
-
-    .now{
-      flex: 1 1 240px;
-      min-width: 0;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: rgba(255,255,255,.14);
-      border: 1px solid rgba(0,0,0,.18);
-      color: rgba(255,255,255,.88);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.20);
-    }
-    .now b{
-      display:block;
-      font-size: 13px;
-      letter-spacing:.02em;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .now small{
-      display:block;
-      margin-top:4px;
-      font-size: 12px;
-      color: rgba(255,255,255,.70);
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .status{
-      margin-top: 8px;
-      font-size: 12px;
-      color: rgba(255,255,255,.68);
-      line-height:1.25;
-    }
-
-    .buttons{
-      display:flex;
-      gap: 10px;
-      align-items:center;
-      flex-wrap:wrap;
-      justify-content:flex-end;
-      flex: 1 1 auto;
-    }
-
-    .btn{
-      border: 1px solid rgba(0,0,0,.22);
-      background: linear-gradient(180deg, var(--frame), var(--frame2));
-      box-shadow: 0 10px 18px rgba(0,0,0,.22);
-      cursor:pointer;
-      user-select:none;
-      color: rgba(0,0,0,.70);
-      font-weight: 900;
-      touch-action: manipulation;
-    }
-    .btn:active{ transform: translateY(1px); }
-    .btnRound{
-      width: 48px; height: 48px;
-      border-radius: 999px;
-      display:grid;
-      place-items:center;
-      font-size: 16px;
-    }
-    .btnPlay{
-      padding: 12px 14px;
-      border-radius: 999px;
-      border: 2px solid rgba(156,27,27,.32);
-      font-size: 14px;
-      white-space:nowrap;
-    }
-    .toggleOn{ outline: 3px solid rgba(156,27,27,.14); }
-
-    /* progress: hide on very low height embeds */
-    .progressWrap{ margin-top: 10px; }
-    .bar{
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(0,0,0,.18);
-      overflow:hidden;
-    }
-    .bar > div{
-      height:100%;
-      width:0%;
-      background: linear-gradient(90deg, rgba(156,27,27,.75), rgba(156,27,27,.20));
-    }
-    .timeRow{
-      margin-top: 6px;
-      display:flex;
-      justify-content:space-between;
-      font-size: 12px;
-      color: rgba(255,255,255,.70);
-      user-select:none;
-    }
-
-    /* If embed height is small, auto-hide progress to avoid scrollbars */
-    @media (max-height: 720px){
-      .progressWrap{ display:none; }
-    }
-
-    .bottomRow{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 10px;
-      flex-wrap:wrap;
-      margin-top: 10px;
-      color: rgba(255,255,255,.72);
-      font-size: 12px;
-    }
-
-    .volPill{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(0,0,0,.18);
-      user-select:none;
-    }
-    input[type="range"]{ width: 170px; }
-
-    .link{
-      color: rgba(255,255,255,.78);
-      text-decoration:none;
-      border-bottom: 1px dashed rgba(255,255,255,.35);
-    }
-
-    /* knobs strip hidden in compact mode */
-    .knobStrip{ display:none; }
-
-    /* ===== PLAYLIST: foldable ===== */
-    .book{
-      border-radius: 18px;
-      background: linear-gradient(180deg, #fffaf0, #f2eadc);
-      border: 1px solid rgba(0,0,0,.12);
-      box-shadow: 0 16px 38px rgba(0,0,0,.12);
-      padding: 14px;
-    }
-
-    summary{
-      cursor:pointer;
-      user-select:none;
-      list-style:none;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      font-weight: 900;
-      letter-spacing:.12em;
-      text-transform:uppercase;
-      font-size: 14px;
-      color: rgba(0,0,0,.65);
-      padding: 6px 2px;
-    }
-    summary::-webkit-details-marker{ display:none; }
-    .chev{
-      width: 34px; height: 34px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,0,0,.10);
-      display:grid;
-      place-items:center;
-      background: rgba(255,255,255,.65);
-      font-weight: 900;
-      color: rgba(0,0,0,.55);
-      flex: 0 0 auto;
-    }
-
-    .list{
-      margin: 10px 0 0;
-      padding:0;
-      list-style:none;
-      display:grid;
-      gap:8px;
-      max-height: none;
-      overflow: visible;
-    }
-
-    @media (min-width: 980px){
-      .list{
-        max-height: 560px;
-        overflow:auto;
-        padding-right: 6px;
-      }
-    }
-
-    .item{
-      display:flex;
-      gap:10px;
-      align-items:center;
-      padding: 10px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(0,0,0,.10);
-      background: rgba(255,255,255,.65);
-      cursor:pointer;
-      user-select:none;
-    }
-    .dot{
-      width:10px; height:10px; border-radius:999px;
-      background: rgba(0,0,0,.22);
-      flex:0 0 auto;
-    }
-    .item.active{
-      background: rgba(156,27,27,.10);
-      border-color: rgba(156,27,27,.22);
-    }
-    .item.active .dot{
-      background: var(--accent);
-      box-shadow: 0 6px 14px rgba(156,27,27,.22);
-    }
-    .itemTitle{
-      font-weight: 900;
-      font-size: 13px;
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-    .itemSub{
-      font-size: 12px;
-      color: rgba(0,0,0,.55);
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-
-    .note{
-      margin-top:10px;
-      font-size:12px;
-      color: rgba(0,0,0,.55);
-      line-height:1.35;
-    }
-
-    /* Off dim */
-    .off .radioInner{ filter: saturate(.7) contrast(.95); }
-    .off .now, .off .status, .off .bottomRow{ opacity:.65; }
-    .off .needle{ opacity:.45; }
-    .off .btn{ filter: grayscale(.25); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koralbum · Open Voices Allerød</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #321b16;
+  --paper: #fff3db;
+  --muted: #704b3b;
+  --red: #912d34;
+  font: 1rem system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 42% 0%, #fff8e9 0%, transparent 58%),
+              linear-gradient(155deg, #f3debd, #dfc5a5 75%, #caae8f);
+}
+main { width: min(100% - 1.5rem, 62rem); margin: clamp(1.25rem, 4vw, 3rem) auto }
+header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.2rem }
+header small { color: var(--muted); font-weight: 750 }
+h1 { margin: .15rem 0 0; font: 800 clamp(2.4rem, 7vw, 4.5rem)/.98 Georgia, serif; letter-spacing: -.05em }
+a { color: inherit; text-underline-offset: .22em }
+.selector { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; margin-bottom: .85rem }
+label { font-weight: 750 }
+select, button { font: inherit; color: inherit; min-height: 2.75rem }
+select { width: 100%; padding: .5rem .7rem; border: 1px solid #9a6b51; border-radius: .65rem; background: #fff9eb }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid #166563; outline-offset: 3px }
+.cabinet {
+  padding: clamp(.6rem, 2.5vw, 1.55rem);
+  border: 1px solid #4e291a;
+  border-radius: clamp(1.35rem, 4vw, 2.3rem);
+  background: repeating-linear-gradient(3deg, #411b101a 0 1px, transparent 2px 6px),
+              linear-gradient(160deg, #b2764c, #7a422a 45%, #552c21);
+  box-shadow: inset 0 2px 0 #f7c595a8, inset 0 -7px 12px #2c130b91, 0 20px 34px #5c371e4d;
+}
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(.9rem, 3vw, 1.8rem);
+  align-items: center;
+  padding: clamp(.8rem, 3vw, 1.6rem);
+  border-radius: clamp(.95rem, 3vw, 1.6rem);
+  border: 1px solid #4e291a;
+  background: linear-gradient(155deg, #fff4d8, #eac89c);
+  box-shadow: inset 0 2px #fff8e7, 0 4px 10px #391c176b;
+}
+.cover {
+  display: grid; place-items: center; position: relative; aspect-ratio: 1;
+  isolation: isolate; overflow: hidden;
+  border: 3px solid #754536;
+  border-radius: clamp(.8rem, 2vw, 1.25rem);
+  background: radial-gradient(ellipse at 45% 28%, #eaac65, #ae5942 48%, #53232c 85%);
+  box-shadow: 0 7px 14px #63392359, inset 0 0 15px #47233375;
+}
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.cover-art { display: grid; justify-items: center; gap: .5rem; color: #fff4d8; text-align: center; font: 700 clamp(1rem, 4vw, 2rem)/1 Georgia, serif; text-shadow: 0 2px 2px #64292d }
+.microphone { position: relative; display: block; width: clamp(2.25rem, 7vw, 4.25rem); aspect-ratio: .74; margin: 0 0 1.45rem; border: .22rem solid #f8dca4; border-radius: 45%; background: repeating-linear-gradient(#271d1f 0 3px, transparent 3px 7px), linear-gradient(100deg,#754831,#edac61,#4d312a); box-shadow: inset 0 0 0 .16rem #542c2c, 0 .45rem .8rem #5a292d88 }
+.microphone::before, .microphone::after { content: ''; position: absolute; left: 50%; translate: -50%; background: #f0bf7a }
+.microphone::before { top: 100%; width: .32rem; height: 1.25rem }
+.microphone::after { top: calc(100% + 1.2rem); width: 125%; height: .3rem; border-radius: 1rem }
+h2 { margin: 0; font: 700 clamp(1.1rem, 3.2vw, 1.65rem)/1.15 Georgia, serif }
+#album-info { margin: .3rem 0 .7rem; color: var(--muted); font-size: .9rem }
+.display { min-height: 6rem; padding: .7rem .85rem; border-radius: .75rem; background: linear-gradient(140deg, #302528, #261e24); color: #fff1d2; box-shadow: inset 0 2px 7px #130e11, 0 1px 0 #fff0d6; overflow-wrap: anywhere }
+#now-playing { margin: 0; color: #ffd18b; font-size: .78rem; font-weight: 750 }
+#current { margin: .24rem 0; font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 760 }
+#recording-info, #track-info { margin: .22rem 0 0; font-size: .84rem; color: #f0d7b7 }
+.progress { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem; align-items: center; gap: .35rem; margin-top: .5rem; font-size: .8rem; font-variant-numeric: tabular-nums }
+.progress span:last-child { text-align: right }
+input[type=range] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--red) }
+.controls { display: grid; grid-template-columns: 1fr 1.65fr 1fr; gap: .4rem; margin-top: .25rem }
+.controls button { padding: .45rem .25rem; border: 1px solid #a47755; border-radius: .65rem; background: linear-gradient(#fff9e8, #efd5a8); box-shadow: inset 0 1px #fff, 0 2px #ad7953; font-weight: 750 }
+.controls .primary { color: #fff8e9; border-color: #74202b; background: linear-gradient(#ac4146, #872934); box-shadow: inset 0 1px #eb8c7b, 0 2px #61202a }
+.controls button:disabled { opacity: .48; cursor: default }
+#status { margin: .65rem 0 0; font-size: .87rem }
+#status:empty, #recording-info:empty, #track-info:empty { display: none }
+.playlist { margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: #fff3dd; box-shadow: 0 6px 20px #65432120 }
+ol { margin: .55rem 0 0; padding: 0; list-style: none }
+li + li { border-top: 1px solid #e4cbb1 }
+li button { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .45rem .7rem; border: 0; border-radius: .6rem; background: transparent }
+li button:hover { background: #f2dfc2 }
+li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
+.track-number { min-width: 1.5rem; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums }
+@media (max-width: 38rem) {
+  .deck { grid-template-columns: 1fr }
+  .cover { width: min(100%, 13rem); margin-inline: auto }
+}
+</style>
 </head>
-
 <body>
-  <div class="wrap">
-
-    <!-- RADIO -->
-    <div class="cabinet off" id="cabinet">
-      <div class="radioInner">
-
-        <div class="topBar">
-          <div class="brandPill">
-            <div class="badge">FM</div>
-            <div class="brandTxt">
-              <b>Kor-radio</b>
-              <span>His Master’s Open Voices</span>
-            </div>
-          </div>
-
-          <button class="powerBtn" id="btnPower" type="button" aria-pressed="false" title="Tænd / sluk">
-            <span class="powerDot"></span>
-            <span id="powerLabel">OFF</span>
-          </button>
-        </div>
-
-        <p><a href="./koralbum.html" style="color:inherit;font-weight:700">Koralbum · Afspil en hel koraften</a></p>
-
-        <div class="windows">
-          <!-- LEFT -->
-          <div class="windowFrame">
-            <div class="windowInset speaker" aria-label="Højttaler og logo">
-              <div class="logoPlate">
-                <div class="logoText">HIS MASTER’S<br/>OPEN VOICES</div>
-                <div class="logoSub">Åbne Stemmer • Allerød</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- RIGHT -->
-          <div class="windowFrame">
-            <div class="windowInset tuner" aria-label="Tuner">
-              <div class="tunerTop">
-                <span>Skala</span>
-                <span id="freqReadout">96.0 MHz</span>
-              </div>
-
-              <div class="tunerMid">
-                <div class="scale">
-                  <span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span>
-                </div>
-                <div class="ticks"></div>
-                <div class="needle" id="dialNeedle"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="controlRow">
-          <div class="now">
-            <b id="nowName">Slukket</b>
-            <small id="nowMeta">Tryk ON for at tænde</small>
-            <div class="status" id="statusHint">Tip: Shuffle giver “radio-feeling”.</div>
-          </div>
-
-          <div class="buttons">
-            <button class="btn btnRound" id="btnPrev" type="button" title="Forrige">⟵</button>
-            <button class="btn btnPlay" id="btnPlay" type="button" title="Afspil / Pause">▶ Start</button>
-            <button class="btn btnRound" id="btnNext" type="button" title="Næste">⟶</button>
-            <button class="btn btnRound" id="btnShuffle" type="button" title="Shuffle">🔀</button>
-            <button class="btn btnRound toggleOn" id="btnLoop" type="button" title="Loop">🔁</button>
-          </div>
-        </div>
-
-        <div class="progressWrap">
-          <div class="bar" id="bar"><div id="barFill"></div></div>
-          <div class="timeRow"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-        </div>
-
-        <div class="bottomRow">
-          <div class="volPill">
-            VOL
-            <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" />
-          </div>
-          <div>
-            <span id="count">0</span> numre • <a class="link" href="#" id="openTrack">Åbn fil</a>
-          </div>
-        </div>
-
-        <audio id="audio" preload="metadata"></audio>
+<main>
+<header>
+  <div><small>Open Voices Allerød</small><h1>Korradio</h1></div>
+  <a href="./index.html">Tilbage til forsiden</a>
+</header>
+<p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
+<div id="catalog" hidden>
+<div class="selector">
+  <label for="albums">Koraften</label>
+  <select id="albums"></select>
+</div>
+<section class="cabinet" aria-labelledby="title">
+  <div class="deck">
+    <div class="cover">
+      <div id="cover-fallback" class="cover-art" aria-hidden="true">
+        <span class="microphone"></span><span>Open Voices</span>
       </div>
+      <img id="cover" alt="" hidden>
     </div>
-
-    <!-- PLAYLIST (foldable) -->
-    <div class="book">
-      <details id="plDetails">
-        <summary>
-          Playlist
-          <span class="chev" id="chev">⌄</span>
-        </summary>
-        <ul class="list" id="list"></ul>
-        <div class="note">
-          Mobil-tip: Tryk ON → vælg sang → ▶ Start. Autoplay med lyd kræver normalt et klik.
-        </div>
-      </details>
+    <div>
+      <h2 id="title"></h2>
+      <p id="album-info"></p>
+      <div class="display">
+        <p id="now-playing" hidden>Valgt nummer</p>
+        <p id="current" aria-live="polite"></p>
+        <p id="recording-info"></p>
+        <p id="track-info"></p>
+      </div>
+      <audio id="audio" preload="none"></audio>
+      <div class="progress">
+        <span id="elapsed" aria-hidden="true">0:00</span>
+        <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Spol i nummeret" disabled>
+        <span id="total" aria-hidden="true">0:00</span>
+      </div>
+      <div class="controls">
+        <button id="previous" type="button" disabled>Forrige</button>
+        <button id="play" class="primary" type="button">Afspil aften</button>
+        <button id="next" type="button" disabled>Næste</button>
+      </div>
+      <p id="status" role="status"></p>
     </div>
-
   </div>
-
+</section>
+<section class="playlist" aria-labelledby="playlist-title">
+  <h2 id="playlist-title">Aftenens numre</h2>
+  <ol id="tracks"></ol>
+</section>
+</div>
+</main>
+<script id="album-files" type="application/json">
+[
+{%- assign separator = '' -%}
+{%- for file in site.static_files -%}
+  {%- assign prefix = file.path | slice: 0, 8 -%}
+  {%- if prefix == '/albums/' -%}
+    {{ separator }}{{ file.path | remove_first: '/' | jsonify }}
+    {%- assign separator = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+]
+</script>
+<script id="id3-reader" defer src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <script>
- /* ==================================================
-   ULTRA SIMPLE RADIO SYSTEM
-================================================== */
+// Tilføj en koraften ved at kopiere en post og ændre id, titel og spor.
+// Sporene afspilles i den rækkefølge, de står her.
+// Brug de samme filstier som i korradioens index.html.
+const archivedAlbums = [
+  {
+    "id": "2026-11-18",
+    "title": "Koraften · 18. november 2026",
+    "tracks": [
+      {
+        "title": "Varm-up",
+        "src": "./01-Varm-up 18 november 2026.mp3"
+      },
+      {
+        "title": "Babylon",
+        "src": "./02-Babylon 18 november 2026.mp3"
+      },
+      {
+        "title": "Dudududu",
+        "src": "./03-Dudududu 18 november 2026.mp3"
+      },
+      {
+        "title": "Jeg´I Live",
+        "src": "./04-Jeg´I Live 18 november 2026.mp3"
+      },
+      {
+        "title": "En Drøm Om Et Menneske",
+        "src": "./05-En Drøm Om Et Menneske 18 november 2026.mp3"
+      },
+      {
+        "title": "Save Me",
+        "src": "./06-Save Me 18 november 2026.mp3"
+      },
+      {
+        "title": "GM Medley",
+        "src": "./07-GM Medley 18 november 2026.mp3"
+      },
+      {
+        "title": "Under Din Sne",
+        "src": "./08-Under Din Sne 18 november 2026.mp3"
+      },
+      {
+        "title": "Weather With You (Beatbox edition)",
+        "src": "./09-Weather With You (Beatbox edition) 18 november 2026.mp3"
+      },
+      {
+        "title": "Graceland",
+        "src": "./10-Graceland 18 november 2026.mp3"
+      },
+      {
+        "title": "Jeg Tar Imod",
+        "src": "./11-Jeg Tar Imod 18 november 2026.mp3"
+      },
+      {
+        "title": "Love Will Keep Us Together",
+        "src": "./12-Love Will Keep Us Together 18 november 2026.mp3"
+      },
+      {
+        "title": "I Morgen Er Der Osse en dag",
+        "src": "./13-I Morgen Er Der Osse en dag 18 november 2026.mp3"
+      }
+    ]
+  },
+  {
+    "id": "2026-10-28",
+    "title": "Koraften · 28. oktober 2026",
+    "tracks": [
+      {
+        "title": "Va Va va Varm Up",
+        "src": "./01-Va Va va Varm Up 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Weather With You",
+        "src": "./02-Weather With You 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Jeg I Live",
+        "src": "./03-Jeg I Live 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Under Din Sne",
+        "src": "./04-Under Din Sne 28 oktober 2026.mp3"
+      },
+      {
+        "title": "En Drøm Om Et Menneske",
+        "src": "./05-En Drøm Om Et Menneske 28 oktober 2026.mp3"
+      },
+      {
+        "title": "GM Medley",
+        "src": "./06-GM Medley 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Save Me",
+        "src": "./07-Save Me 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Love Will Keep Us Together",
+        "src": "./08-Love Will Keep Us Together 28 oktober 2026.mp3"
+      },
+      {
+        "title": "As Long As You Love Me",
+        "src": "./09-As Long As You Love Me 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Graceland",
+        "src": "./10-Graceland 28 oktober 2026.mp3"
+      },
+      {
+        "title": "Efterår",
+        "src": "./11-Efterår 28 oktober 2026.mp3"
+      }
+    ]
+  }
+];
 
-const FILES = `
 
-01-21-4.mp3
-02-weather-with-you.mp3
-03-fragile.mp3
-04-ordinary-world.mp3
-3 Under Din Sne.mp3
-05-det-kun-vigtigt.mp3
-7 As Long As You Love Me.mp3
-06-frit-land.mp3
-07-imorgen-er-der-osse-en-dag.mp3
-08-africa.mp3
-09-afterglow.mp3
-8 Efterår.mp3
-11 afterglow-13 maj 2026i.mp3
-2 Jeg I Live.mp3
-9 Lord Hold Me.mp3
-jeg i live 13 maj 2026.mp3
-Graceland 3 juni 2026.mp3
-
-01 Babylon.mp3
-02 Jeg i live.mp3
-03 Love Will Keep Us Together.mp3
-04 Overgir mig Langsomt.mp3
-05 Under din Sne.mp3
-06 Save Me.mp3
-07 Lord Hold Me.mp3
-08 Weather With You.mp3
-09 GM medley.mp3
-10 Graceland.mp3
-11 Efterår.mp3
-12 Africa.mp3
-13 I morgen er der os en Dag.mp3
-01-Va Va va Varm Up 28 oktober 2026.mp3
-02-Weather With You 28 oktober 2026.mp3
-03-Jeg I Live 28 oktober 2026.mp3
-04-Under Din Sne 28 oktober 2026.mp3
-05-En Drøm Om Et Menneske 28 oktober 2026.mp3
-06-GM Medley 28 oktober 2026.mp3
-07-Save Me 28 oktober 2026.mp3
-08-Love Will Keep Us Together 28 oktober 2026.mp3
-09-As Long As You Love Me 28 oktober 2026.mp3
-10-Graceland 28 oktober 2026.mp3
-11-Efterår 28 oktober 2026.mp3
-
-01-Varm-up 18 november 2026.mp3
-02-Babylon 18 november 2026.mp3
-03-Dudududu 18 november 2026.mp3
-04-Jeg´I Live 18 november 2026.mp3
-05-En Drøm Om Et Menneske 18 november 2026.mp3
-06-Save Me 18 november 2026.mp3
-07-GM Medley 18 november 2026.mp3
-08-Under Din Sne 18 november 2026.mp3
-09-Weather With You (Beatbox edition) 18 november 2026.mp3
-10-Graceland 18 november 2026.mp3
-11-Jeg Tar Imod 18 november 2026.mp3
-12-Love Will Keep Us Together 18 november 2026.mp3
-13-I Morgen Er Der Osse en dag 18 november 2026.mp3
-
-01-Jeg I Live 2 december 2026.mp3
-02-Weather With You  2 december 2026.mp3
-03-GM Medley  2 december 2026.mp3
-04-Under Din Sne  2 december 2026.mp3
-05-Love Will Keep Us Together  2 december 2026.mp3
-06-Save Me  2 december 2026.mp3
-07-Efterår 2 december 2026.mp3
-08-En Drøm Om Et Menneske 2 december 2026.mp3
-09-Hallelujah You're Worthy  2 december 2026.mp3
-10-As Long As You Love Me  2 december 2026.mp3
-11-Afterglow  2 december 2026.mp3
-`;
-
-function makeTitle(filename, index){
-
-  let title = filename.replace(".mp3", "");
-
-  title = title.replace(/^\d+[-_]?/, "");
-
-  title = title.replace(/-/g, " ");
-
-  title = title.replace(/\b\w/g, l => l.toUpperCase());
-
-  return `${index + 1}. ${title}`;
+// GitHub Pages builds the file list from the albums directory.
+function loadFolderAlbums(paths) {
+  const evenings = new Map();
+  const dateFormat = new Intl.DateTimeFormat('da-DK', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  });
+  const compareTracks = new Intl.Collator('da', { numeric: true });
+  for (const path of paths) {
+    const match = /^albums\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.mp3$/i.exec(path);
+    if (!match) continue;
+    const [, id, filename] = match;
+    const date = new Date(id + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== id) continue;
+    if (!evenings.has(id)) {
+      evenings.set(id, { id, title: 'Koraften · ' + dateFormat.format(date), tracks: [] });
+    }
+    evenings.get(id).tracks.push({
+      filename,
+      title: filename.replace(/^\d+[ ._-]+/, '').replaceAll('_', ' ').trim() || filename,
+      src: './' + path.split('/').map(encodeURIComponent).join('/')
+    });
+  }
+  for (const evening of evenings.values()) {
+    evening.tracks.sort((a, b) => compareTracks.compare(a.filename, b.filename));
+  }
+  return evenings;
 }
 
-const TRACKS = FILES
-  .trim()
-  .split("\n")
-  .filter(line => line.trim() !== "")
-  .map((file, index) => {
+let folderPaths = [];
+try {
+  const manifest = JSON.parse(document.querySelector('#album-files').textContent);
+  if (Array.isArray(manifest)) folderPaths = manifest.filter(path => typeof path === 'string');
+} catch {
+  // When opened directly from disk, only the albums below are available.
+}
+const folderAlbums = loadFolderAlbums(folderPaths);
+for (const album of archivedAlbums) {
+  if (!folderAlbums.has(album.id)) folderAlbums.set(album.id, album);
+}
+// Prefer cover.jpg if the album folder contains more than one supported cover.
+for (const path of [...folderPaths].sort()) {
+  const match = /^albums\/(\d{4}-\d{2}-\d{2})\/cover\.(jpg|jpeg|png|webp)$/i.exec(path);
+  const evening = match && folderAlbums.get(match[1]);
+  if (evening && !evening.cover) {
+    evening.cover = './' + path.split('/').map(encodeURIComponent).join('/');
+  }
+}
+const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id));
 
-    file = file.trim();
+const select = document.querySelector('#albums');
+const audio = document.querySelector('#audio');
+const play = document.querySelector('#play');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const seek = document.querySelector('#seek');
+const elapsed = document.querySelector('#elapsed');
+const total = document.querySelector('#total');
+const list = document.querySelector('#tracks');
+const status = document.querySelector('#status');
+const current = document.querySelector('#current');
+const cover = document.querySelector('#cover');
+const coverFallback = document.querySelector('#cover-fallback');
+const trackInfo = document.querySelector('#track-info');
+const recordingInfo = document.querySelector('#recording-info');
+const readerScript = document.querySelector('#id3-reader');
+const tagReaderReady = new Promise(resolve => {
+  if (window.jsmediatags) resolve(window.jsmediatags);
+  else {
+    readerScript.addEventListener('load', () => resolve(window.jsmediatags), { once: true });
+    readerScript.addEventListener('error', () => resolve(null), { once: true });
+  }
+});
+const selectedTrack = document.querySelector('#now-playing');
+const artist = 'Open Voices Allerød';
+let album;
+let trackIndex = -1;
+let playbackRequest = 0;
+let pictureUrl;
 
-    return {
-      title: makeTitle(file, index),
-      artist: "His Master's Open Voices",
-      url: file
-    };
-  });
+function formatTime(seconds) {
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
 
-  const el = (id)=>document.getElementById(id);
+function updateProgress() {
+  const ready = trackIndex >= 0 && Number.isFinite(audio.duration) && audio.duration > 0;
+  seek.disabled = !ready;
+  seek.max = ready ? Math.ceil(audio.duration) : 1;
+  seek.value = ready ? Math.floor(audio.currentTime) : 0;
+  seek.setAttribute('aria-valuetext', formatTime(ready ? audio.currentTime : 0));
+  elapsed.textContent = formatTime(ready ? audio.currentTime : 0);
+  total.textContent = formatTime(ready ? audio.duration : 0);
+}
 
-  const cabinet = el("cabinet");
-  const btnPower = el("btnPower");
-  const powerLabel = el("powerLabel");
+function updateControls() {
+  previous.disabled = trackIndex < 1;
+  next.disabled = trackIndex < 0 || trackIndex + 1 >= album.tracks.length;
+  if (trackIndex < 0 || audio.ended) play.textContent = 'Afspil aften';
+  else play.textContent = audio.paused ? 'Afspil' : 'Pause';
+  selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
+}
 
-  const audio = el("audio");
-  const listEl = el("list");
-  const nowName = el("nowName");
-  const nowMeta = el("nowMeta");
-  const statusHint = el("statusHint");
-  const btnPlay = el("btnPlay");
-  const btnNext = el("btnNext");
-  const btnPrev = el("btnPrev");
-  const btnShuffle = el("btnShuffle");
-  const btnLoop = el("btnLoop");
-  const bar = el("bar");
-  const barFill = el("barFill");
-  const tCur = el("tCur");
-  const tDur = el("tDur");
-  const vol = el("vol");
-  const count = el("count");
-  const openTrack = el("openTrack");
-  const dialNeedle = el("dialNeedle");
-  const freqReadout = el("freqReadout");
+function showCover(src, title) {
+  if (pictureUrl && pictureUrl !== src) {
+    URL.revokeObjectURL(pictureUrl);
+    pictureUrl = undefined;
+  }
+  if (src && cover.getAttribute('src') === src) return;
+  cover.hidden = true;
+  coverFallback.hidden = false;
+  cover.removeAttribute('src');
+  if (src) {
+    cover.alt = 'Cover til ' + title;
+    cover.src = src;
+  }
+}
 
-  const plDetails = el("plDetails");
-  const chev = el("chev");
+function showTrackMetadata(track, tags = {}) {
+  const songTitle = tags.title?.trim() || track.title;
+  const performer = tags.artist?.trim() || artist;
+  const recording = tags.album?.trim() || album.title;
+  current.textContent = songTitle;
+  recordingInfo.textContent = [performer, recording, tags.year, tags.genre]
+    .filter(Boolean).join(' · ');
+  list.children[trackIndex].querySelector('.track-title').textContent = songTitle;
 
-  let index = 0;
-  let isShuffle = false;
-  let isLoop = true;
-  let isOn = false;
-
-  // Collapse playlist on mobile by default
-  if (window.matchMedia && window.matchMedia("(max-width: 979px)").matches){
-    plDetails.open = false;
-    chev.textContent = "⌄";
+  const picture = tags.picture;
+  let artwork = album.cover;
+  if (picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
+    const blob = new Blob([Uint8Array.from(picture.data)], { type: picture.format });
+    const embeddedCover = URL.createObjectURL(blob);
+    showCover(embeddedCover, recording);
+    pictureUrl = embeddedCover;
+    artwork = embeddedCover;
   } else {
-    plDetails.open = true;
-    chev.textContent = "⌃";
+    showCover(artwork, recording);
   }
-  plDetails.addEventListener("toggle", ()=>{
-    chev.textContent = plDetails.open ? "⌃" : "⌄";
-  });
-
-  function fmt(sec){
-    if (!isFinite(sec) || sec < 0) return "0:00";
-    sec = Math.floor(sec);
-    const m = Math.floor(sec/60);
-    const s = String(sec%60).padStart(2,"0");
-    return `${m}:${s}`;
-  }
-
-  function renderList(){
-    listEl.innerHTML = "";
-    TRACKS.forEach((t,i)=>{
-      const li = document.createElement("li");
-      li.className = "item";
-      li.innerHTML = `
-        <span class="dot" aria-hidden="true"></span>
-        <div style="min-width:0;">
-          <div class="itemTitle">${t.title}</div>
-          <div class="itemSub">${t.artist || ""}</div>
-        </div>
-      `;
-      li.addEventListener("click", ()=> load(i, true));
-      listEl.appendChild(li);
+  if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: songTitle,
+      artist: performer,
+      album: recording,
+      artwork: artwork ? [{ src: new URL(artwork, location.href).href }] : []
     });
-    count.textContent = TRACKS.length;
   }
+}
 
-  function setActive(){
-    [...listEl.children].forEach((li,i)=> li.classList.toggle("active", i===index));
-  }
-
-  function moveNeedle(){
-    const pct = (index / Math.max(1, TRACKS.length - 1));
-    dialNeedle.style.left = `calc(10px + ${pct} * (100% - 20px))`;
-    const freq = 88 + pct * 20;
-    freqReadout.textContent = `${freq.toFixed(1)} MHz`;
-  }
-
-  function load(i, autoplay=false){
-    index = (i + TRACKS.length) % TRACKS.length;
-    setActive();
-    moveNeedle();
-
-    const t = TRACKS[index];
-    openTrack.href = t.url;
-
-    if (!isOn){
-      nowName.textContent = t.title;
-      nowMeta.textContent = "Klar når du tænder";
-      statusHint.textContent = "Radioen er slukket. Tryk ON først.";
-      return;
-    }
-
-    audio.src = t.url;
-    nowName.textContent = t.title;
-    nowMeta.textContent = t.artist || "";
-
-    if (autoplay){
-      audio.play().then(()=>{
-        btnPlay.textContent = "⏸ Pause";
-        statusHint.textContent = isShuffle ? "Shuffle tændt — radio-feeling!" : "Afspiller i rækkefølge.";
-      }).catch(()=>{
-        statusHint.textContent = "Klik ▶ Start for at afspille (browser kræver et klik).";
+async function loadTrackMetadata(track, request) {
+  const reader = await tagReaderReady;
+  if (!reader || request !== playbackRequest) return;
+  try {
+    const tags = await new Promise(resolve => {
+      reader.read(new URL(track.src, location.href).href, {
+        onSuccess: result => resolve(result.tags),
+        onError: () => resolve(null)
       });
-    } else {
-      btnPlay.textContent = "▶ Start";
-      statusHint.textContent = "Tryk ▶ Start (autoplay kræver normalt et klik).";
+    });
+    if (tags && request === playbackRequest) showTrackMetadata(track, tags);
+  } catch {
+    // Unreadable tags leave the file name and album artwork in place.
+  }
+}
+
+function showAlbum() {
+  playbackRequest++;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  trackIndex = -1;
+  status.textContent = '';
+  album = albums.find(entry => entry.id === select.value);
+  document.querySelector('#title').textContent = album.title;
+  document.querySelector('#album-info').textContent = artist + ' · ' + album.tracks.length + ' numre';
+  showCover(album.cover, album.title);
+  selectedTrack.hidden = true;
+  current.textContent = 'Klar til afspilning';
+  recordingInfo.textContent = '';
+  trackInfo.textContent = '';
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
+  list.replaceChildren();
+  album.tracks.forEach((track, index) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const number = document.createElement('span');
+    number.className = 'track-number';
+    number.textContent = String(index + 1).padStart(2, '0');
+    number.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('span');
+    title.className = 'track-title';
+    title.textContent = track.title;
+    button.append(number, title);
+    button.addEventListener('click', () => playTrack(index));
+    row.append(button);
+    list.append(row);
+  });
+  updateControls();
+  updateProgress();
+}
+
+function playTrack(index) {
+  const request = ++playbackRequest;
+  trackIndex = index;
+  const track = album.tracks[index];
+  selectedTrack.hidden = false;
+  showTrackMetadata(track);
+  trackInfo.textContent = 'Spor ' + (index + 1) + ' af ' + album.tracks.length;
+  void loadTrackMetadata(track, request);
+  status.textContent = '';
+  for (const [position, button] of [...list.querySelectorAll('button')].entries()) {
+    if (position === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  audio.src = track.src;
+  updateControls();
+  updateProgress();
+  void resumePlayback(request);
+}
+
+async function resumePlayback(request) {
+  status.textContent = '';
+  try {
+    await audio.play();
+  } catch {
+    if (request === playbackRequest && !audio.error) {
+      status.textContent = 'Tryk på Afspil for at fortsætte.';
+      updateControls();
     }
   }
+}
 
-  function next(){
-    if (!isOn) return;
-    if (isShuffle && TRACKS.length > 1){
-      let n = index;
-      while (n === index) n = Math.floor(Math.random()*TRACKS.length);
-      load(n, true);
-    } else {
-      load(index + 1, true);
+function openLinkedAlbum() {
+  const id = new URLSearchParams(location.search).get('album');
+  select.value = albums.some(entry => entry.id === id) ? id : albums[0].id;
+  showAlbum();
+}
+
+if (albums.length) {
+  document.querySelector('#catalog').hidden = false;
+  document.querySelector('#empty').hidden = true;
+  for (const entry of albums) select.add(new Option(entry.title, entry.id));
+
+  cover.addEventListener('load', () => {
+    cover.hidden = false;
+    coverFallback.hidden = true;
+  });
+  cover.addEventListener('error', () => {
+    if (pictureUrl) showCover(album.cover, album.title);
+    else {
+      cover.hidden = true;
+      coverFallback.hidden = false;
     }
+  });
+  for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'emptied']) {
+    audio.addEventListener(event, updateProgress);
   }
-  function prev(){ if (isOn) load(index - 1, true); }
-
-  // ===== Longer retro power hiss/crackle =====
-  let AC = null;
-  function ensureAudioContext(){
-    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-    return AC;
+  for (const event of ['play', 'pause']) {
+    audio.addEventListener(event, updateControls);
   }
-
-  function playPowerSound({on=true}){
-    const ac = ensureAudioContext();
-    const now = ac.currentTime;
-
-    const master = ac.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.connect(ac.destination);
-
-    const dur = on ? 0.75 : 0.45;
-
-    // noise buffer
-    const bufferSize = Math.floor(ac.sampleRate * dur);
-    const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    for (let i=0; i<bufferSize; i++){
-      const t = i / bufferSize;
-      let s = (Math.random()*2 - 1) * 0.26;  // base hiss
-      const p = on ? 0.014 : 0.008;          // more crackle on ON
-      if (Math.random() < p){
-        s += (Math.random()*2 - 1) * (on ? 1.35 : 1.0) * (1 - t);
-      }
-      const env = (t < 0.10) ? (t/0.10) : Math.pow(1 - t, 1.05);
-      data[i] = s * env;
-    }
-
-    const noise = ac.createBufferSource();
-    noise.buffer = buffer;
-
-    const bp = ac.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(on ? 1200 : 900, now);
-    bp.Q.setValueAtTime(0.95, now);
-
-    const lp = ac.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.setValueAtTime(on ? 5200 : 4200, now);
-
-    const nGain = ac.createGain();
-    nGain.gain.setValueAtTime(0.0001, now);
-    nGain.gain.linearRampToValueAtTime(on ? 0.16 : 0.11, now + 0.03);
-    nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    // click transient
-    const click = ac.createOscillator();
-    click.type = "square";
-    click.frequency.setValueAtTime(on ? 240 : 180, now);
-
-    const cGain = ac.createGain();
-    cGain.gain.setValueAtTime(0.0, now);
-    cGain.gain.linearRampToValueAtTime(on ? 0.18 : 0.13, now + 0.004);
-    cGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-
-    noise.connect(bp);
-    bp.connect(nGain);
-    nGain.connect(lp);
-    lp.connect(master);
-
-    click.connect(cGain);
-    cGain.connect(master);
-
-    master.gain.exponentialRampToValueAtTime(1.0, now + 0.01);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.03);
-
-    noise.start(now);
-    noise.stop(now + dur);
-
-    click.start(now);
-    click.stop(now + 0.06);
-  }
-
-  function setPower(state){
-    isOn = state;
-
-    cabinet.classList.toggle("off", !isOn);
-    btnPower.classList.toggle("powerOn", isOn);
-    btnPower.setAttribute("aria-pressed", isOn ? "true" : "false");
-    powerLabel.textContent = isOn ? "ON" : "OFF";
-
-    if (isOn){
-      playPowerSound({on:true});
-      const t = TRACKS[index];
-      nowName.textContent = t?.title || "Klar";
-      nowMeta.textContent = "Vælg sang i playlisten";
-      statusHint.textContent = "Tryk ▶ Start (autoplay kræver normalt et klik).";
-      openTrack.href = t?.url || "#";
-      moveNeedle();
-    } else {
-      playPowerSound({on:false});
-      audio.pause();
-      audio.currentTime = 0;
-      btnPlay.textContent = "▶ Start";
-      nowName.textContent = "Slukket";
-      nowMeta.textContent = "Tryk ON for at tænde";
-      statusHint.textContent = "Tip: Shuffle giver “radio-feeling”.";
-      barFill.style.width = "0%";
-      tCur.textContent = "0:00";
-      tDur.textContent = "0:00";
-    }
-  }
-
-  btnPower.addEventListener("click", ()=>{
-    ensureAudioContext();
-    setPower(!isOn);
+  seek.addEventListener('input', () => {
+    if (!seek.disabled) audio.currentTime = Math.min(Number(seek.value), audio.duration);
+  });
+  openLinkedAlbum();
+  addEventListener('popstate', openLinkedAlbum);
+  select.addEventListener('change', () => {
+    const link = new URL(location.href);
+    link.searchParams.set('album', select.value);
+    history.pushState(null, '', link);
+    showAlbum();
   });
 
-  btnPlay.addEventListener("click", ()=>{
-    if (!isOn){
-      statusHint.textContent = "Radioen er slukket. Tryk ON først.";
-      return;
-    }
-    if (!audio.src){
-      const t = TRACKS[index];
-      audio.src = t.url;
-      openTrack.href = t.url;
-    }
-
-    if (audio.paused){
-      audio.play().then(()=>{
-        btnPlay.textContent = "⏸ Pause";
-        statusHint.textContent = isShuffle ? "Shuffle tændt — radio-feeling!" : "Afspiller i rækkefølge.";
-      }).catch(()=>{
-        statusHint.textContent = "Kunne ikke starte. Tjek at mp3-filer kan åbnes direkte.";
-      });
-    } else {
-      audio.pause();
-      btnPlay.textContent = "▶ Start";
-      statusHint.textContent = "Sat på pause.";
+  play.addEventListener('click', () => {
+    if (trackIndex < 0 || audio.ended) playTrack(0);
+    else if (audio.paused) void resumePlayback(playbackRequest);
+    else audio.pause();
+  });
+  previous.addEventListener('click', () => {
+    if (trackIndex > 0) playTrack(trackIndex - 1);
+  });
+  next.addEventListener('click', () => {
+    if (trackIndex >= 0 && trackIndex + 1 < album.tracks.length) playTrack(trackIndex + 1);
+  });
+  audio.addEventListener('ended', () => {
+    if (trackIndex < 0) return;
+    if (trackIndex + 1 < album.tracks.length) playTrack(trackIndex + 1);
+    else {
+      status.textContent = 'Albummet er færdigspillet.';
+      updateControls();
     }
   });
-
-  btnNext.addEventListener("click", next);
-  btnPrev.addEventListener("click", prev);
-
-  btnShuffle.addEventListener("click", ()=>{
-    if (!isOn){
-      statusHint.textContent = "Radioen er slukket. Tryk ON først.";
-      return;
-    }
-    isShuffle = !isShuffle;
-    btnShuffle.classList.toggle("toggleOn", isShuffle);
-    statusHint.textContent = isShuffle ? "Shuffle tændt — radio-feeling!" : "Shuffle slukket — afspiller i rækkefølge.";
+  audio.addEventListener('error', () => {
+    if (trackIndex >= 0) status.textContent = 'Sangen kunne ikke hentes. Vælg et andet nummer, eller prøv igen.';
   });
-
-  btnLoop.addEventListener("click", ()=>{
-    if (!isOn){
-      statusHint.textContent = "Radioen er slukket. Tryk ON først.";
-      return;
-    }
-    isLoop = !isLoop;
-    btnLoop.classList.toggle("toggleOn", isLoop);
-    statusHint.textContent = isLoop ? "Loop tændt — spiller videre." : "Loop slukket — stopper efter sidste nummer.";
-  });
-
-  audio.addEventListener("timeupdate", ()=>{
-    const p = (audio.currentTime / (audio.duration || 1)) * 100;
-    barFill.style.width = `${Math.min(100, Math.max(0,p))}%`;
-    tCur.textContent = fmt(audio.currentTime);
-    tDur.textContent = fmt(audio.duration);
-  });
-
-  audio.addEventListener("ended", ()=>{
-    if (!isOn) return;
-    if (index === TRACKS.length - 1 && !isLoop && !isShuffle){
-      btnPlay.textContent = "▶ Start";
-      statusHint.textContent = "Færdig (loop er slukket).";
-      return;
-    }
-    next();
-  });
-
-  bar.addEventListener("click", (e)=>{
-    if (!isOn) return;
-    const r = bar.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    if (audio.duration) audio.currentTime = x * audio.duration;
-  });
-
-  vol.addEventListener("input", ()=> audio.volume = parseFloat(vol.value));
-  audio.volume = parseFloat(vol.value);
-
-  openTrack.addEventListener("click", (e)=>{
-    if (!openTrack.href || openTrack.href.endsWith("#")) e.preventDefault();
-  });
-
-  // INIT
-  renderList();
-  setActive();
-  moveNeedle();
-  setPower(false);
-  load(0,false);
+}
 </script>
-
 </body>
 </html>
-
