@@ -100,7 +100,6 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
 <main>
 <header>
   <div><small>Open Voices Allerød</small><h1>Korradio</h1></div>
-  <a href="./index.html">Tilbage til forsiden</a>
 </header>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
@@ -151,7 +150,8 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
 {%- assign separator = '' -%}
 {%- for file in site.static_files -%}
   {%- assign prefix = file.path | slice: 0, 8 -%}
-  {%- if prefix == '/albums/' -%}
+  {%- assign extension = file.extname | downcase -%}
+  {%- if prefix == '/albums/' or extension == '.mp3' -%}
     {{ separator }}{{ file.path | remove_first: '/' | jsonify }}
     {%- assign separator = ',' -%}
   {%- endif -%}
@@ -160,9 +160,7 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
 </script>
 <script id="id3-reader" defer src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <script>
-// Tilføj en koraften ved at kopiere en post og ændre id, titel og spor.
-// Sporene afspilles i den rækkefølge, de står her.
-// Brug de samme filstier som i korradioens index.html.
+// Historiske album som reserve, hvis GitHub Pages ikke har genereret fillisten.
 const archivedAlbums = [
   {
     "id": "2026-11-18",
@@ -275,31 +273,36 @@ const archivedAlbums = [
 ];
 
 
-// GitHub Pages builds the file list from the albums directory.
+// Gruppér både daterede MP3-filer i roden og albums/YYYY-MM-DD/.
 function loadFolderAlbums(paths) {
   const evenings = new Map();
-  const dateFormat = new Intl.DateTimeFormat('da-DK', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
-  });
-  const compareTracks = new Intl.Collator('da', { numeric: true });
+  const months = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+  const dateFormat = new Intl.DateTimeFormat('da-DK', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+  const compareTracks = new Intl.Collator('da', { numeric:true });
   for (const path of paths) {
-    const match = /^albums\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.mp3$/i.exec(path);
-    if (!match) continue;
-    const [, id, filename] = match;
+    const folder = /^albums\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.mp3$/i.exec(path);
+    const root = /^([^/]+?)\s+(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})\.mp3$/i.exec(path);
+    let id, filename, priority;
+    if (folder) { [,id,filename] = folder; priority = 2; }
+    else if (root) {
+      const month = months.indexOf(root[3].toLowerCase()) + 1;
+      if (!month) continue;
+      id = root[4] + '-' + String(month).padStart(2,'0') + '-' + root[2].padStart(2,'0');
+      filename = root[1]; priority = 1;
+    } else continue;
     const date = new Date(id + 'T00:00:00Z');
-    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== id) continue;
-    if (!evenings.has(id)) {
-      evenings.set(id, { id, title: 'Koraften · ' + dateFormat.format(date), tracks: [] });
-    }
-    evenings.get(id).tracks.push({
-      filename,
-      title: filename.replace(/^\d+[ ._-]+/, '').replaceAll('_', ' ').trim() || filename,
-      src: './' + path.split('/').map(encodeURIComponent).join('/')
-    });
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== id) continue;
+    if (!evenings.has(id)) evenings.set(id, {id, title:'Koraften · ' + dateFormat.format(date), tracks:[]});
+    const tracks = evenings.get(id).tracks;
+    const number = /^\d+(?=[ ._-])/.exec(filename);
+    const title = filename.replace(/^\d+[ ._-]+/, '').replace(/\s+\d{1,2}\.?\s+[a-zæøå]+\s+\d{4}$/i,'').replaceAll('_',' ').trim();
+    const key = number ? String(Number(number[0])) : title.toLowerCase();
+    const track = {filename, title, src:'./'+path.split('/').map(encodeURIComponent).join('/'), key, priority, clean: !filename.includes('`')};
+    const duplicate = tracks.findIndex(t=>t.key===key);
+    if (duplicate < 0) tracks.push(track);
+    else if (priority > tracks[duplicate].priority || (priority === tracks[duplicate].priority && track.clean && !tracks[duplicate].clean)) tracks[duplicate]=track;
   }
-  for (const evening of evenings.values()) {
-    evening.tracks.sort((a, b) => compareTracks.compare(a.filename, b.filename));
-  }
+  for (const evening of evenings.values()) evening.tracks.sort((a,b)=>compareTracks.compare(a.filename,b.filename));
   return evenings;
 }
 
@@ -313,6 +316,15 @@ try {
 const folderAlbums = loadFolderAlbums(folderPaths);
 for (const album of archivedAlbums) {
   if (!folderAlbums.has(album.id)) folderAlbums.set(album.id, album);
+  else {
+    const found = folderAlbums.get(album.id);
+    if (found.tracks.length < album.tracks.length) {
+      for (const [i, track] of album.tracks.entries()) {
+        if (!found.tracks.some(t => t.key === String(i+1))) found.tracks.push({...track, filename:String(i+1).padStart(2,'0'), key:String(i+1)});
+      }
+      found.tracks.sort((a,b)=>a.filename.localeCompare(b.filename,'da',{numeric:true}));
+    }
+  }
 }
 // Prefer cover.jpg if the album folder contains more than one supported cover.
 for (const path of [...folderPaths].sort()) {
@@ -515,7 +527,7 @@ function openLinkedAlbum() {
 if (albums.length) {
   document.querySelector('#catalog').hidden = false;
   document.querySelector('#empty').hidden = true;
-  for (const entry of albums) select.add(new Option(entry.title, entry.id));
+  for (const entry of albums) select.add(new Option(entry.title + ' · ' + entry.tracks.length + ' numre', entry.id));
 
   cover.addEventListener('load', () => {
     cover.hidden = false;
