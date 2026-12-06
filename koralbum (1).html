@@ -7,70 +7,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Koralbum · Open Voices Allerød</title>
 <style>
+:root {
+  color-scheme: light;
+  --ink: #321b16;
+  --paper: #fff3db;
+  --muted: #704b3b;
+  --red: #912d34;
+  font: 1rem system-ui, sans-serif;
+}
 * { box-sizing: border-box }
-body { margin: 0; background: #e9e1d3; color: #24201d; font: 1rem system-ui, sans-serif }
-main { width: min(100% - 2rem, 55rem); margin: clamp(1.25rem, 5vw, 3rem) auto }
-header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem }
-header small { color: #5a4940; font-weight: 650 }
-h1 { margin: .2rem 0 0; font: 700 clamp(2.5rem, 8vw, 4rem)/1 Georgia, serif }
-a { color: inherit; text-underline-offset: .2em }
-label { font-weight: 650 }
-select, button { font: inherit; min-height: 2.75rem; border-radius: .4rem; padding: .6rem .85rem }
-select { width: 100%; margin-top: .4rem; border: 1px solid #756759; background: #fffaf0; color: #24201d }
-section { margin-top: 1rem; padding: clamp(1rem, 4vw, 2rem); background: #302622; color: #fff5e3; border: 1px solid #4d392f; border-radius: 1rem; box-shadow: 0 .75rem 2rem #33241d29 }
-.deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(1rem, 4vw, 2rem); align-items: center }
-.cover { display: grid; place-items: center; position: relative; aspect-ratio: 1; background: #5c352c radial-gradient(ellipse at top, #895847, transparent 70%); border: 1px solid #b18365; border-radius: .55rem; overflow: hidden }
+[hidden] { display: none !important }
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 42% 0%, #fff8e9 0%, transparent 58%),
+              linear-gradient(155deg, #f3debd, #dfc5a5 75%, #caae8f);
+}
+main { width: min(100% - 1.5rem, 62rem); margin: clamp(1.25rem, 4vw, 3rem) auto }
+header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.2rem }
+header small { color: var(--muted); font-weight: 750 }
+h1 { margin: .15rem 0 0; font: 800 clamp(2.4rem, 7vw, 4.5rem)/.98 Georgia, serif; letter-spacing: -.05em }
+a { color: inherit; text-underline-offset: .22em }
+.selector { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; margin-bottom: .85rem }
+label { font-weight: 750 }
+select, button { font: inherit; color: inherit; min-height: 2.75rem }
+select { width: 100%; padding: .5rem .7rem; border: 1px solid #9a6b51; border-radius: .65rem; background: #fff9eb }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid #166563; outline-offset: 3px }
+.cabinet {
+  padding: clamp(.6rem, 2.5vw, 1.55rem);
+  border: 1px solid #4e291a;
+  border-radius: clamp(1.35rem, 4vw, 2.3rem);
+  background: repeating-linear-gradient(3deg, #411b101a 0 1px, transparent 2px 6px),
+              linear-gradient(160deg, #b2764c, #7a422a 45%, #552c21);
+  box-shadow: inset 0 2px 0 #f7c595a8, inset 0 -7px 12px #2c130b91, 0 20px 34px #5c371e4d;
+}
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(.9rem, 3vw, 1.8rem);
+  align-items: center;
+  padding: clamp(.8rem, 3vw, 1.6rem);
+  border-radius: clamp(.95rem, 3vw, 1.6rem);
+  border: 1px solid #4e291a;
+  background: linear-gradient(155deg, #fff4d8, #eac89c);
+  box-shadow: inset 0 2px #fff8e7, 0 4px 10px #391c176b;
+}
+.cover {
+  display: grid; place-items: center; position: relative; aspect-ratio: 1;
+  isolation: isolate; overflow: hidden;
+  border: 3px solid #754536;
+  border-radius: clamp(.8rem, 2vw, 1.25rem);
+  background: radial-gradient(ellipse at 45% 28%, #eaac65, #ae5942 48%, #53232c 85%);
+  box-shadow: 0 7px 14px #63392359, inset 0 0 15px #47233375;
+}
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.cover span { color: #ffddaa; font: 700 clamp(1.5rem, 5vw, 2.75rem)/1 Georgia, serif; text-align: center; padding: 1rem }
-.cover img[hidden] { display: none }
-h2 { margin: 0; font: 700 clamp(1.35rem, 4vw, 2rem)/1.15 Georgia, serif }
-#album-info, #recording-info, #track-info, #status { color: #edceb2 }
-#current { margin: .4rem 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere }
-#recording-info, #track-info, #album-info { margin: .45rem 0 .75rem }
-#now-playing { margin: 1rem 0 0; color: #ffdb9d; font-size: .82rem; font-weight: 650 }
-button { cursor: pointer; border: 0; background: #f7c77f; color: #302622; font-weight: 650 }
-button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #3e94ad; outline-offset: 3px }
-audio { display: block; width: 100%; margin-top: .75rem }
-ol { padding-left: 1.8rem; margin: .9rem 0 0 }
-li { padding: .2rem 0 }
-li button { width: 100%; text-align: left; background: #46362e; color: #fff5e3; font-weight: 500 }
-li button[aria-current="true"] { background: #f7c77f; color: #302622; font-weight: 700 }
-#status:empty { display: none }
-@media (max-width: 39rem) {
+.cover-art { display: grid; justify-items: center; gap: .5rem; color: #fff4d8; text-align: center; font: 700 clamp(1rem, 4vw, 2rem)/1 Georgia, serif; text-shadow: 0 2px 2px #64292d }
+.microphone { position: relative; display: block; width: clamp(2.25rem, 7vw, 4.25rem); aspect-ratio: .74; margin: 0 0 1.45rem; border: .22rem solid #f8dca4; border-radius: 45%; background: repeating-linear-gradient(#271d1f 0 3px, transparent 3px 7px), linear-gradient(100deg,#754831,#edac61,#4d312a); box-shadow: inset 0 0 0 .16rem #542c2c, 0 .45rem .8rem #5a292d88 }
+.microphone::before, .microphone::after { content: ''; position: absolute; left: 50%; translate: -50%; background: #f0bf7a }
+.microphone::before { top: 100%; width: .32rem; height: 1.25rem }
+.microphone::after { top: calc(100% + 1.2rem); width: 125%; height: .3rem; border-radius: 1rem }
+h2 { margin: 0; font: 700 clamp(1.1rem, 3.2vw, 1.65rem)/1.15 Georgia, serif }
+#album-info { margin: .3rem 0 .7rem; color: var(--muted); font-size: .9rem }
+.display { min-height: 6rem; padding: .7rem .85rem; border-radius: .75rem; background: linear-gradient(140deg, #302528, #261e24); color: #fff1d2; box-shadow: inset 0 2px 7px #130e11, 0 1px 0 #fff0d6; overflow-wrap: anywhere }
+#now-playing { margin: 0; color: #ffd18b; font-size: .78rem; font-weight: 750 }
+#current { margin: .24rem 0; font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 760 }
+#recording-info, #track-info { margin: .22rem 0 0; font-size: .84rem; color: #f0d7b7 }
+.progress { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem; align-items: center; gap: .35rem; margin-top: .5rem; font-size: .8rem; font-variant-numeric: tabular-nums }
+.progress span:last-child { text-align: right }
+input[type=range] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--red) }
+.controls { display: grid; grid-template-columns: 1fr 1.65fr 1fr; gap: .4rem; margin-top: .25rem }
+.controls button { padding: .45rem .25rem; border: 1px solid #a47755; border-radius: .65rem; background: linear-gradient(#fff9e8, #efd5a8); box-shadow: inset 0 1px #fff, 0 2px #ad7953; font-weight: 750 }
+.controls .primary { color: #fff8e9; border-color: #74202b; background: linear-gradient(#ac4146, #872934); box-shadow: inset 0 1px #eb8c7b, 0 2px #61202a }
+.controls button:disabled { opacity: .48; cursor: default }
+#status { margin: .65rem 0 0; font-size: .87rem }
+#status:empty, #recording-info:empty, #track-info:empty { display: none }
+.playlist { margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: #fff3dd; box-shadow: 0 6px 20px #65432120 }
+ol { margin: .55rem 0 0; padding: 0; list-style: none }
+li + li { border-top: 1px solid #e4cbb1 }
+li button { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .45rem .7rem; border: 0; border-radius: .6rem; background: transparent }
+li button:hover { background: #f2dfc2 }
+li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
+.track-number { min-width: 1.5rem; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums }
+@media (max-width: 38rem) {
   .deck { grid-template-columns: 1fr }
-  .cover { width: min(100%, 16rem); margin-inline: auto }
+  .cover { width: min(100%, 13rem); margin-inline: auto }
 }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div><small>Open Voices Allerød</small><h1>Koralbum</h1></div>
-  <a href="./index.html">Tilbage til korradioen</a>
+  <div><small>Open Voices Allerød</small><h1>Korradio</h1></div>
+  <a href="./index.html">Tilbage til forsiden</a>
 </header>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
-<label for="albums">Vælg en koraften</label>
-<select id="albums"></select>
-<section aria-labelledby="title">
-<div class="deck">
-  <div class="cover">
-    <span id="cover-fallback" aria-hidden="true">Open Voices</span>
-    <img id="cover" alt="" hidden>
-  </div>
-  <div>
-    <h2 id="title"></h2>
-    <p id="album-info"></p>
-    <button id="play" type="button">Afspil hele albummet</button>
-    <p id="now-playing" hidden>Valgt nummer</p>
-    <p id="current" aria-live="polite"></p>
-    <p id="recording-info"></p>
-    <p id="track-info"></p>
-    <audio id="audio" controls preload="none" aria-label="Albumafspiller"></audio>
-    <p id="status" role="status"></p>
-  </div>
+<div class="selector">
+  <label for="albums">Koraften</label>
+  <select id="albums"></select>
 </div>
-<ol id="tracks"></ol>
+<section class="cabinet" aria-labelledby="title">
+  <div class="deck">
+    <div class="cover">
+      <div id="cover-fallback" class="cover-art" aria-hidden="true">
+        <span class="microphone"></span><span>Open Voices</span>
+      </div>
+      <img id="cover" alt="" hidden>
+    </div>
+    <div>
+      <h2 id="title"></h2>
+      <p id="album-info"></p>
+      <div class="display">
+        <p id="now-playing" hidden>Valgt nummer</p>
+        <p id="current" aria-live="polite"></p>
+        <p id="recording-info"></p>
+        <p id="track-info"></p>
+      </div>
+      <audio id="audio" preload="none"></audio>
+      <div class="progress">
+        <span id="elapsed" aria-hidden="true">0:00</span>
+        <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Spol i nummeret" disabled>
+        <span id="total" aria-hidden="true">0:00</span>
+      </div>
+      <div class="controls">
+        <button id="previous" type="button" disabled>Forrige</button>
+        <button id="play" class="primary" type="button">Afspil aften</button>
+        <button id="next" type="button" disabled>Næste</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+  </div>
+</section>
+<section class="playlist" aria-labelledby="playlist-title">
+  <h2 id="playlist-title">Aftenens numre</h2>
+  <ol id="tracks"></ol>
 </section>
 </div>
 </main>
@@ -254,6 +326,12 @@ const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id
 
 const select = document.querySelector('#albums');
 const audio = document.querySelector('#audio');
+const play = document.querySelector('#play');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const seek = document.querySelector('#seek');
+const elapsed = document.querySelector('#elapsed');
+const total = document.querySelector('#total');
 const list = document.querySelector('#tracks');
 const status = document.querySelector('#status');
 const current = document.querySelector('#current');
@@ -275,6 +353,29 @@ let album;
 let trackIndex = -1;
 let playbackRequest = 0;
 let pictureUrl;
+
+function formatTime(seconds) {
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+
+function updateProgress() {
+  const ready = trackIndex >= 0 && Number.isFinite(audio.duration) && audio.duration > 0;
+  seek.disabled = !ready;
+  seek.max = ready ? Math.ceil(audio.duration) : 1;
+  seek.value = ready ? Math.floor(audio.currentTime) : 0;
+  seek.setAttribute('aria-valuetext', formatTime(ready ? audio.currentTime : 0));
+  elapsed.textContent = formatTime(ready ? audio.currentTime : 0);
+  total.textContent = formatTime(ready ? audio.duration : 0);
+}
+
+function updateControls() {
+  previous.disabled = trackIndex < 1;
+  next.disabled = trackIndex < 0 || trackIndex + 1 >= album.tracks.length;
+  if (trackIndex < 0 || audio.ended) play.textContent = 'Afspil aften';
+  else play.textContent = audio.paused ? 'Afspil' : 'Pause';
+  selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
+}
 
 function showCover(src, title) {
   if (pictureUrl && pictureUrl !== src) {
@@ -298,7 +399,7 @@ function showTrackMetadata(track, tags = {}) {
   current.textContent = songTitle;
   recordingInfo.textContent = [performer, recording, tags.year, tags.genre]
     .filter(Boolean).join(' · ');
-  list.children[trackIndex].firstElementChild.textContent = songTitle;
+  list.children[trackIndex].querySelector('.track-title').textContent = songTitle;
 
   const picture = tags.picture;
   let artwork = album.cover;
@@ -349,7 +450,7 @@ function showAlbum() {
   document.querySelector('#album-info').textContent = artist + ' · ' + album.tracks.length + ' numre';
   showCover(album.cover, album.title);
   selectedTrack.hidden = true;
-  current.textContent = '';
+  current.textContent = 'Klar til afspilning';
   recordingInfo.textContent = '';
   trackInfo.textContent = '';
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
@@ -358,14 +459,23 @@ function showAlbum() {
     const row = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = track.title;
+    const number = document.createElement('span');
+    number.className = 'track-number';
+    number.textContent = String(index + 1).padStart(2, '0');
+    number.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('span');
+    title.className = 'track-title';
+    title.textContent = track.title;
+    button.append(number, title);
     button.addEventListener('click', () => playTrack(index));
     row.append(button);
     list.append(row);
   });
+  updateControls();
+  updateProgress();
 }
 
-async function playTrack(index) {
+function playTrack(index) {
   const request = ++playbackRequest;
   trackIndex = index;
   const track = album.tracks[index];
@@ -379,11 +489,19 @@ async function playTrack(index) {
     else button.removeAttribute('aria-current');
   }
   audio.src = track.src;
+  updateControls();
+  updateProgress();
+  void resumePlayback(request);
+}
+
+async function resumePlayback(request) {
+  status.textContent = '';
   try {
     await audio.play();
   } catch {
     if (request === playbackRequest && !audio.error) {
-      status.textContent = 'Tryk på afspilningsknappen under sangtitlen for at fortsætte.';
+      status.textContent = 'Tryk på Afspil for at fortsætte.';
+      updateControls();
     }
   }
 }
@@ -410,11 +528,14 @@ if (albums.length) {
       coverFallback.hidden = false;
     }
   });
-  audio.addEventListener('loadedmetadata', () => {
-    if (trackIndex < 0 || !Number.isFinite(audio.duration)) return;
-    const seconds = Math.floor(audio.duration);
-    const duration = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-    trackInfo.textContent = 'Spor ' + (trackIndex + 1) + ' af ' + album.tracks.length + ' · ' + duration;
+  for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'emptied']) {
+    audio.addEventListener(event, updateProgress);
+  }
+  for (const event of ['play', 'pause']) {
+    audio.addEventListener(event, updateControls);
+  }
+  seek.addEventListener('input', () => {
+    if (!seek.disabled) audio.currentTime = Math.min(Number(seek.value), audio.duration);
   });
   openLinkedAlbum();
   addEventListener('popstate', openLinkedAlbum);
@@ -425,11 +546,24 @@ if (albums.length) {
     showAlbum();
   });
 
-  document.querySelector('#play').addEventListener('click', () => playTrack(0));
+  play.addEventListener('click', () => {
+    if (trackIndex < 0 || audio.ended) playTrack(0);
+    else if (audio.paused) void resumePlayback(playbackRequest);
+    else audio.pause();
+  });
+  previous.addEventListener('click', () => {
+    if (trackIndex > 0) playTrack(trackIndex - 1);
+  });
+  next.addEventListener('click', () => {
+    if (trackIndex >= 0 && trackIndex + 1 < album.tracks.length) playTrack(trackIndex + 1);
+  });
   audio.addEventListener('ended', () => {
     if (trackIndex < 0) return;
     if (trackIndex + 1 < album.tracks.length) playTrack(trackIndex + 1);
-    else status.textContent = 'Albummet er færdigspillet.';
+    else {
+      status.textContent = 'Albummet er færdigspillet.';
+      updateControls();
+    }
   });
   audio.addEventListener('error', () => {
     if (trackIndex >= 0) status.textContent = 'Sangen kunne ikke hentes. Vælg et andet nummer, eller prøv igen.';
