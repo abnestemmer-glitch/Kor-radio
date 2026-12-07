@@ -5,7 +5,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Koralbum · Open Voices Allerød</title>
+<title>Hør stemmer nu! · Open Voices Allerød</title>
+<meta name="theme-color" content="#241a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hør stemmer nu!">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
 <style>
 :root {
   color-scheme: light;
@@ -94,13 +100,39 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
   .deck { grid-template-columns: 1fr }
   .cover { width: min(100%, 13rem); margin-inline: auto }
 }
+
+/* Mobile-first app presentation */
+:root {--ink:#fff1df;--paper:#241a18;--muted:#d5bba0;--red:#e9b86c;color-scheme:dark}
+body {background:radial-gradient(ellipse at top,#584032,#241a18 65%);padding-bottom:env(safe-area-inset-bottom)}
+main {width:min(100% - 2rem, 56rem);margin:1.4rem auto 2rem}
+header {align-items:center} header small {letter-spacing:.13em;text-transform:uppercase;font-size:.7rem}
+h1 {font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.04em}
+.install {border:1px solid #a87c55;background:#422f26;border-radius:999px;padding:.5rem .85rem;font-size:.85rem;color:#ffe1b4}
+#install-help {background:#49352b;padding:.8rem;border-radius:.75rem;line-height:1.5}
+.selector {display:block}.selector label {display:block;margin-bottom:.35rem;font-size:.8rem;color:var(--muted)}
+select {min-height:3.2rem;background:#3c2b25;color:#fff1df;border-color:#805f48;border-radius:.8rem;font-size:1rem}
+.cabinet {background:#34251f;border:1px solid #79543d;box-shadow:0 12px 35px #130b0860;padding:1rem;border-radius:1.5rem}
+.deck {background:transparent;box-shadow:none;border:0;padding:0;gap:1.25rem}
+.cover {border:1px solid #b98658;border-radius:1.1rem;width:100%;max-width:22rem;margin:auto}
+.display {background:transparent;box-shadow:none;padding:.6rem 0;min-height:4rem}
+#current {font-size:clamp(1.3rem,5vw,1.8rem)} #album-info {color:#d5bba0}
+.controls {grid-template-columns:1fr 2.4fr 1fr;gap:.65rem;align-items:center;margin-top:.7rem}
+.controls button {min-height:3.6rem;border:1px solid #806047;background:#493328;box-shadow:none;color:#ffe5bd;border-radius:1rem;font-size:1.25rem}
+.controls .primary {background:#e9b86c;color:#2c1c15;border:0;box-shadow:none;font-size:1rem;min-height:4rem}
+.playlist {background:#30221d;border:1px solid #604432;padding:1rem;box-shadow:none}
+li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li button:hover {background:#493328} li button[aria-current="true"] {background:#62442e;color:#ffe3b3}
+.progress {color:#d5bba0} input[type=range] {min-height:2.5rem}
+@media(max-width:38rem){main{width:calc(100% - 1.25rem);margin:.9rem auto 1.5rem}header{gap:.5rem}header h1{font-size:2rem}.cabinet{padding:.85rem}.deck{grid-template-columns:1fr;gap:.9rem}.cover{width:min(100%, 55vw, 14rem)}.deck>div:nth-child(2){min-width:0} .display{min-height:3rem} #title{font-size:1.15rem} .playlist{padding:.75rem} .controls button{min-height:3.4rem}.controls .primary{min-height:3.65rem}}
+@media (display-mode:standalone){#install{display:none}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div><small>Open Voices Allerød</small><h1>Korradio</h1></div>
+  <div><small>Open Voices Allerød</small><h1>Hør stemmer nu!</h1></div>
+  <button id="install" type="button" class="install">＋ Installér app</button>
 </header>
+<p id="install-help" hidden>På iPhone: Åbn siden i Safari, tryk Del og vælg Føj til hjemmeskærm. På Android: Åbn i Chrome og vælg Installér app eller Føj til startskærm i menuen.</p>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
 <div class="selector">
@@ -131,9 +163,9 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
         <span id="total" aria-hidden="true">0:00</span>
       </div>
       <div class="controls">
-        <button id="previous" type="button" disabled>Forrige</button>
+        <button id="previous" type="button" disabled aria-label="Forrige nummer">⏮</button>
         <button id="play" class="primary" type="button">Afspil aften</button>
-        <button id="next" type="button" disabled>Næste</button>
+        <button id="next" type="button" disabled aria-label="Næste nummer">⏭</button>
       </div>
       <p id="status" role="status"></p>
     </div>
@@ -162,6 +194,57 @@ li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
 <script>
 // Historiske album som reserve, hvis GitHub Pages ikke har genereret fillisten.
 const archivedAlbums = [
+{
+  "id": "2026-12-02",
+  "title": "Koraften · 2. december 2026",
+  "tracks": [
+    {
+      "title": "Jeg I Live",
+      "src": "./01-Jeg%20I%20Live%202%20december%202026.mp3",
+      "fallbackSrc": "./01-Jeg%60%20I%20Live%202%20december%202026.mp3"
+    },
+    {
+      "title": "Weather With You",
+      "src": "./02-Weather%20With%20You%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "GM Medley",
+      "src": "./03-GM%20Medley%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "Under Din Sne",
+      "src": "./04-Under%20Din%20Sne%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "Love Will Keep Us Together",
+      "src": "./05-Love%20Will%20Keep%20Us%20Together%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "Save Me",
+      "src": "./06-Save%20Me%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "Efterår",
+      "src": "./07-Efter%C3%A5r%202%20december%202026.mp3"
+    },
+    {
+      "title": "En Drøm Om Et Menneske",
+      "src": "./08-En%20Dr%C3%B8m%20Om%20Et%20Menneske%202%20december%202026.mp3"
+    },
+    {
+      "title": "Hallelujah You're Worthy",
+      "src": "./09-Hallelujah%20You%27re%20Worthy%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "As Long As You Love Me",
+      "src": "./10-As%20Long%20As%20You%20Love%20Me%20%202%20december%202026.mp3"
+    },
+    {
+      "title": "Afterglow",
+      "src": "./11-Afterglow%20%202%20december%202026.mp3"
+    }
+  ]
+},
   {
     "id": "2026-11-18",
     "title": "Koraften · 18. november 2026",
@@ -384,8 +467,8 @@ function updateProgress() {
 function updateControls() {
   previous.disabled = trackIndex < 1;
   next.disabled = trackIndex < 0 || trackIndex + 1 >= album.tracks.length;
-  if (trackIndex < 0 || audio.ended) play.textContent = 'Afspil aften';
-  else play.textContent = audio.paused ? 'Afspil' : 'Pause';
+  if (trackIndex < 0 || audio.ended) play.textContent = '▶ Afspil aften';
+  else play.textContent = audio.paused ? '▶ Afspil' : 'Ⅱ Pause';
   selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
 }
 
@@ -578,8 +661,28 @@ if (albums.length) {
     }
   });
   audio.addEventListener('error', () => {
-    if (trackIndex >= 0) status.textContent = 'Sangen kunne ikke hentes. Vælg et andet nummer, eller prøv igen.';
+    if (trackIndex < 0) return;
+    const track = album.tracks[trackIndex];
+    const fallback = track.fallbackSrc || (album.id === '2026-12-02' && trackIndex === 0 ? './01-Jeg%60%20I%20Live%202%20december%202026.mp3' : null);
+    if (fallback && audio.src !== new URL(fallback, location.href).href) { audio.src = fallback; void resumePlayback(playbackRequest); return; }
+    status.textContent = 'Sangen kunne ikke hentes. Vælg et andet nummer, eller prøv igen.';
   });
+}
+</script>
+<script>
+let installEvent;
+const installButton = document.querySelector('#install');
+window.addEventListener('beforeinstallprompt', event => {event.preventDefault(); installEvent=event;});
+installButton.addEventListener('click', async () => {
+  if(installEvent){await installEvent.prompt();installEvent=null;}
+  else document.querySelector('#install-help').hidden = !document.querySelector('#install-help').hidden;
+});
+window.addEventListener('appinstalled',()=>{installButton.hidden=true;});
+if(navigator.standalone || matchMedia('(display-mode: standalone)').matches) installButton.hidden=true;
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('mediaSession' in navigator){
+  const actions={play:()=>{if(album){if(trackIndex<0||audio.ended)playTrack(0);else void resumePlayback(playbackRequest);}},pause:()=>audio.pause(),previoustrack:()=>{if(trackIndex>0)playTrack(trackIndex-1);},nexttrack:()=>{if(album&&trackIndex+1<album.tracks.length)playTrack(trackIndex+1);}};
+  for(const [action,handler] of Object.entries(actions)){try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
 }
 </script>
 </body>
