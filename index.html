@@ -125,7 +125,7 @@ li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li butt
 @media(max-width:38rem){main{width:calc(100% - 1.25rem);margin:.9rem auto 1.5rem}header{gap:.5rem}header h1{font-size:2rem}.cabinet{padding:.85rem}.deck{grid-template-columns:1fr;gap:.9rem}.cover{width:min(100%, 55vw, 14rem)}.deck>div:nth-child(2){min-width:0} .display{min-height:3rem} #title{font-size:1.15rem} .playlist{padding:.75rem} .controls button{min-height:3.4rem}.controls .primary{min-height:3.65rem}}
 @media (display-mode:standalone){#install{display:none}}
 /* DESIGN EDITION: replace the files in design/ without editing the player. */
-body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/background.webp'); background-size:cover; background-position:center; background-attachment:fixed; }
+body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/background.webp?v={{ site.time | date: "%s" }}'); background-size:cover; background-position:center; background-attachment:fixed; }
 .brand-logo {display:block;width:min(100%,24rem);height:auto;max-height:7rem;object-fit:contain;object-position:left center;}
 .design-banner {width:100%;height:auto;max-height:12rem;object-fit:cover;border-radius:1rem;margin:0 0 1rem;display:block;}
 .cover-fallback-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
@@ -134,15 +134,22 @@ body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/back
 .controls .primary img {width:3.4rem;height:3.4rem;}
 .controls button span {font-size:.77rem;line-height:1.15;}
 @media(max-width:38rem){.brand-logo{max-width:15rem;max-height:4rem}.design-banner{max-height:6rem}body{background-attachment:scroll}}
+
+/* Design Edition 2 — compact player, independent artwork */
+main{max-width:52rem;margin: .8rem auto 1.5rem} header{margin-bottom:.65rem;flex-wrap:nowrap;gap:.5rem} header>div{min-width:0} header small{font-size:.65rem} .brand-logo{width:min(100%,20rem);max-height:4.2rem} h1{font-family:system-ui;font-size:clamp(1.45rem,5vw,2.4rem)} .install{white-space:nowrap;min-height:44px;font-size:.78rem}
+.selector{margin-bottom:.5rem} .selector label{font-size:.72rem} select{min-height:44px} .album-browser{margin-bottom:.8rem} #album-cards{display:flex;gap:.55rem;overflow-x:auto;padding:.2rem .1rem .5rem;scroll-snap-type:x proximity} .album-card{flex:0 0 8.3rem;display:grid;gap:.35rem;text-align:left;background:#372923;border:1px solid #6f5342;border-radius:.9rem;padding:.45rem;scroll-snap-align:start;color:var(--ink)} .album-card[aria-pressed=true]{border:2px solid #e9b86c;background:#523b2b;padding:calc(.45rem - 1px)} .album-card img{width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:.5rem;background:#493328} .album-card strong{font-size:.8rem;line-height:1.2} .album-card small{font-size:.7rem;color:var(--muted)}
+.cabinet{padding:.75rem;border-radius:1.15rem;background:#2c211ded} .deck{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:1rem} .cover{max-width:17rem;border-radius:.85rem} #title{font:650 .95rem system-ui;color:#e9b86c} #album-info{font-size:.75rem;margin:.25rem 0} .display{min-height:0;padding:.3rem 0} #current{font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.12} #recording-info,#track-info{font-size:.75rem} .progress{margin-top:.15rem} .controls{grid-template-columns:1fr 1.25fr 1fr;gap:.65rem;margin-top:.25rem} .controls button,.controls .primary{border:0;background:transparent;box-shadow:none;min-height:56px;padding:.2rem;color:#ffe5bd} .controls button img{width:3.1rem;height:3.1rem;filter:drop-shadow(0 5px 3px #100905aa)} .controls .primary img{width:3.9rem;height:3.9rem} .controls button:active img{transform:translateY(3px);filter:none} .controls button span{font-size:.7rem} .cover-choice{display:flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.72rem;font-weight:400;margin-top:.4rem;min-height:28px} .cover-choice input{accent-color:#e9b86c;width:1rem;height:1rem} .playlist{margin-top:.7rem;padding:.75rem} .playlist h2{font:700 1rem system-ui} li button{min-height:44px;font-size:.9rem} #tracks{margin-top:.35rem}
+@media(max-width:38rem){main{width:calc(100% - 1.1rem);margin:.55rem auto 1rem} .brand-logo{max-height:3.2rem;max-width:12rem} .deck{grid-template-columns:1fr;gap:.55rem} .cover{width:min(48vw,12rem);margin:auto} .album-card{flex-basis:7rem} .album-card img{aspect-ratio:2} .controls{max-width:22rem;margin-inline:auto} .display{min-height:0} .cabinet{padding:.65rem} #title,#album-info,.display{text-align:center} .cover-choice{justify-content:center} }
+
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div><small>Open Voices Allerød</small><h1><img class="brand-logo" src="./design/logo.png" alt="Hør stemmer nu!" onerror="this.replaceWith(document.createTextNode('Hør stemmer nu!'))"></h1></div>
+  <div><small>Open Voices Allerød</small><h1><img class="brand-logo" src="./design/logo.png?v={{ site.time | date: '%s' }}" alt="Hør stemmer nu!" onerror="this.replaceWith(document.createTextNode('Hør stemmer nu!'))"></h1></div>
   <button id="install" type="button" class="install">＋ Installér app</button>
 </header>
-<img class="design-banner" src="./design/banner.webp" alt="" onerror="this.hidden=true">
+
 <p id="install-help" hidden>På iPhone: Åbn siden i Safari, tryk Del og vælg Føj til hjemmeskærm. På Android: Åbn i Chrome og vælg Installér app eller Føj til startskærm i menuen.</p>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
@@ -150,11 +157,12 @@ body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/back
   <label for="albums">Koraften</label>
   <select id="albums"></select>
 </div>
+<section class="album-browser" aria-label="Koraftener"><div id="album-cards"></div></section>
 <section class="cabinet" aria-labelledby="title">
   <div class="deck">
     <div class="cover">
       <div id="cover-fallback" class="cover-art" aria-hidden="true">
-        <span class="microphone"></span><span>Open Voices</span><img class="cover-fallback-image" src="./design/default-cover.jpg" alt="" onerror="this.hidden=true">
+        <span class="microphone"></span><span>Open Voices</span><img class="cover-fallback-image" src="./design/default-cover.jpg?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true">
       </div>
       <img id="cover" alt="" hidden>
     </div>
@@ -174,11 +182,12 @@ body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/back
         <span id="total" aria-hidden="true">0:00</span>
       </div>
       <div class="controls">
-        <button id="previous" type="button" disabled aria-label="Forrige nummer"><img src="./design/previous.png" alt="" onerror="this.hidden=true"><span>Forrige</span></button>
-        <button id="play" class="primary" type="button"><img id="play-art" src="./design/play.png" alt="" onerror="this.hidden=true"><span id="play-label">Afspil aften</span></button>
-        <button id="next" type="button" disabled aria-label="Næste nummer"><img src="./design/next.png" alt="" onerror="this.hidden=true"><span>Næste</span></button>
+        <button id="previous" type="button" disabled aria-label="Forrige nummer"><img src="./design/previous.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span>Forrige</span></button>
+        <button id="play" class="primary" type="button"><img id="play-art" src="./design/play.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span id="play-label">Afspil aften</span></button>
+        <button id="next" type="button" disabled aria-label="Næste nummer"><img src="./design/next.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span>Næste</span></button>
       </div>
       <p id="status" role="status"></p>
+      <label class="cover-choice"><input id="standard-cover" type="checkbox"> Brug standardcover</label>
     </div>
   </div>
 </section>
@@ -368,16 +377,23 @@ const archivedAlbums = [
 
 
 // Gruppér både daterede MP3-filer i roden og albums/YYYY-MM-DD/.
+function folderDate(name){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(name))return name;
+  const m=/^(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})$/i.exec(name);
+  if(!m)return null;
+  const month=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'].indexOf(m[2].toLowerCase())+1;
+  return month ? m[3]+'-'+String(month).padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;
+}
 function loadFolderAlbums(paths) {
   const evenings = new Map();
   const months = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
   const dateFormat = new Intl.DateTimeFormat('da-DK', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
   const compareTracks = new Intl.Collator('da', { numeric:true });
   for (const path of paths) {
-    const folder = /^albums\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.mp3$/i.exec(path);
+    const folder = /^albums\/([^/]+)\/([^/]+)\.mp3$/i.exec(path);
     const root = /^([^/]+?)\s+(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})\.mp3$/i.exec(path);
     let id, filename, priority;
-    if (folder) { [,id,filename] = folder; priority = 2; }
+    if (folder) { [,id,filename] = folder; id=folderDate(id); if(!id)continue; priority = 2; }
     else if (root) {
       const month = months.indexOf(root[3].toLowerCase()) + 1;
       if (!month) continue;
@@ -422,14 +438,34 @@ for (const album of archivedAlbums) {
 }
 // Prefer cover.jpg if the album folder contains more than one supported cover.
 for (const path of [...folderPaths].sort()) {
-  const match = /^albums\/(\d{4}-\d{2}-\d{2})\/cover\.(jpg|jpeg|png|webp)$/i.exec(path);
-  const evening = match && folderAlbums.get(match[1]);
+  const match = /^albums\/([^/]+)\/cover\.(jpg|jpeg|png|webp)$/i.exec(path);
+  const evening = match && folderAlbums.get(folderDate(match[1]));
   if (evening && !evening.cover) {
-    evening.cover = './' + path.split('/').map(encodeURIComponent).join('/');
+    evening.cover = './' + path.split('/').map(encodeURIComponent).join('/') + '?v={{ site.time | date: "%s" }}';
   }
 }
 const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id));
 
+const defaultArtwork = './design/default-cover.jpg?v={{ site.time | date: "%s" }}';
+const standardCover = document.querySelector('#standard-cover');
+try { standardCover.checked = localStorage.getItem('standard-cover') === 'true'; } catch {}
+const cards = document.querySelector('#album-cards');
+function refreshCards(){
+  for(const button of cards.children){
+    const entry = albums.find(a=>a.id===button.dataset.id);
+    button.setAttribute('aria-pressed',String(entry.id===select.value));
+    const img=button.querySelector('img');
+    const src=standardCover.checked ? defaultArtwork : (entry.cover || defaultArtwork);
+    if(img.getAttribute('src')!==src) img.src=src;
+  }
+}
+standardCover.addEventListener('change',()=>{
+  try {localStorage.setItem('standard-cover',String(standardCover.checked));}catch{}
+  if(!album)return;
+  refreshCards();
+  showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork),album.title);
+  if(trackIndex>=0 && !standardCover.checked) void loadTrackMetadata(album.tracks[trackIndex],playbackRequest);
+});
 const select = document.querySelector('#albums');
 const audio = document.querySelector('#audio');
 const play = document.querySelector('#play');
@@ -482,7 +518,7 @@ function updateControls() {
   const label = trackIndex < 0 || audio.ended ? 'Afspil aften' : playing ? 'Pause' : 'Afspil';
   document.querySelector('#play-label').textContent = label;
   const art = document.querySelector('#play-art');
-  const src = './design/' + (playing ? 'pause' : 'play') + '.png';
+  const src = './design/' + (playing ? 'pause' : 'play') + '.png?v={{ site.time | date: "%s" }}';
   if (art.getAttribute('src') !== src) { art.hidden = false; art.src = src; }
   play.setAttribute('aria-label', label);
   selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
@@ -508,20 +544,19 @@ function showTrackMetadata(track, tags = {}) {
   const performer = tags.artist?.trim() || artist;
   const recording = tags.album?.trim() || album.title;
   current.textContent = songTitle;
-  recordingInfo.textContent = [performer, recording, tags.year, tags.genre]
-    .filter(Boolean).join(' · ');
+  recordingInfo.textContent = performer;
   list.children[trackIndex].querySelector('.track-title').textContent = songTitle;
 
   const picture = tags.picture;
-  let artwork = album.cover;
-  if (picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
+  let artwork = standardCover.checked ? defaultArtwork : album.cover;
+  if (!standardCover.checked && !album.cover && picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
     const blob = new Blob([Uint8Array.from(picture.data)], { type: picture.format });
     const embeddedCover = URL.createObjectURL(blob);
     showCover(embeddedCover, recording);
     pictureUrl = embeddedCover;
     artwork = embeddedCover;
   } else {
-    showCover(artwork, recording);
+    showCover(artwork || defaultArtwork, recording);
   }
   if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -557,9 +592,10 @@ function showAlbum() {
   trackIndex = -1;
   status.textContent = '';
   album = albums.find(entry => entry.id === select.value);
+  refreshCards();
   document.querySelector('#title').textContent = album.title;
   document.querySelector('#album-info').textContent = artist + ' · ' + album.tracks.length + ' numre';
-  showCover(album.cover, album.title);
+  showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork), album.title);
   selectedTrack.hidden = true;
   current.textContent = 'Klar til afspilning';
   recordingInfo.textContent = '';
@@ -628,12 +664,19 @@ if (albums.length) {
   document.querySelector('#empty').hidden = true;
   for (const entry of albums) select.add(new Option(entry.title + ' · ' + entry.tracks.length + ' numre', entry.id));
 
-  cover.addEventListener('load', () => {
+  for(const entry of albums){
+    const button=document.createElement('button');button.type='button';button.className='album-card';button.dataset.id=entry.id;
+    const image=document.createElement('img');image.alt='';image.loading='lazy';image.addEventListener('error',()=>{if(image.getAttribute('src')!==defaultArtwork)image.src=defaultArtwork;});
+    const title=document.createElement('strong');title.textContent=entry.title.replace('Koraften · ','');
+    const count=document.createElement('small');count.textContent=entry.tracks.length+' numre';
+    button.append(image,title,count);button.addEventListener('click',()=>{if(select.value!==entry.id){select.value=entry.id;select.dispatchEvent(new Event('change'));}});cards.append(button);
+  }
+  cover.addEventListener('load',  () => {
     cover.hidden = false;
     coverFallback.hidden = true;
   });
   cover.addEventListener('error', () => {
-    if (pictureUrl) showCover(album.cover, album.title);
+    if (pictureUrl) showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork), album.title);
     else {
       cover.hidden = true;
       coverFallback.hidden = false;
