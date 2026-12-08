@@ -124,14 +124,25 @@ li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li butt
 .progress {color:#d5bba0} input[type=range] {min-height:2.5rem}
 @media(max-width:38rem){main{width:calc(100% - 1.25rem);margin:.9rem auto 1.5rem}header{gap:.5rem}header h1{font-size:2rem}.cabinet{padding:.85rem}.deck{grid-template-columns:1fr;gap:.9rem}.cover{width:min(100%, 55vw, 14rem)}.deck>div:nth-child(2){min-width:0} .display{min-height:3rem} #title{font-size:1.15rem} .playlist{padding:.75rem} .controls button{min-height:3.4rem}.controls .primary{min-height:3.65rem}}
 @media (display-mode:standalone){#install{display:none}}
+/* DESIGN EDITION: replace the files in design/ without editing the player. */
+body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/background.webp'); background-size:cover; background-position:center; background-attachment:fixed; }
+.brand-logo {display:block;width:min(100%,24rem);height:auto;max-height:7rem;object-fit:contain;object-position:left center;}
+.design-banner {width:100%;height:auto;max-height:12rem;object-fit:cover;border-radius:1rem;margin:0 0 1rem;display:block;}
+.cover-fallback-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.controls button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem;min-height:4.2rem;}
+.controls button img {width:3rem;height:3rem;object-fit:contain;display:block;}
+.controls .primary img {width:3.4rem;height:3.4rem;}
+.controls button span {font-size:.77rem;line-height:1.15;}
+@media(max-width:38rem){.brand-logo{max-width:15rem;max-height:4rem}.design-banner{max-height:6rem}body{background-attachment:scroll}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div><small>Open Voices Allerød</small><h1>Hør stemmer nu!</h1></div>
+  <div><small>Open Voices Allerød</small><h1><img class="brand-logo" src="./design/logo.png" alt="Hør stemmer nu!" onerror="this.replaceWith(document.createTextNode('Hør stemmer nu!'))"></h1></div>
   <button id="install" type="button" class="install">＋ Installér app</button>
 </header>
+<img class="design-banner" src="./design/banner.webp" alt="" onerror="this.hidden=true">
 <p id="install-help" hidden>På iPhone: Åbn siden i Safari, tryk Del og vælg Føj til hjemmeskærm. På Android: Åbn i Chrome og vælg Installér app eller Føj til startskærm i menuen.</p>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
@@ -143,7 +154,7 @@ li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li butt
   <div class="deck">
     <div class="cover">
       <div id="cover-fallback" class="cover-art" aria-hidden="true">
-        <span class="microphone"></span><span>Open Voices</span>
+        <span class="microphone"></span><span>Open Voices</span><img class="cover-fallback-image" src="./design/default-cover.jpg" alt="" onerror="this.hidden=true">
       </div>
       <img id="cover" alt="" hidden>
     </div>
@@ -163,9 +174,9 @@ li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li butt
         <span id="total" aria-hidden="true">0:00</span>
       </div>
       <div class="controls">
-        <button id="previous" type="button" disabled aria-label="Forrige nummer">⏮</button>
-        <button id="play" class="primary" type="button">Afspil aften</button>
-        <button id="next" type="button" disabled aria-label="Næste nummer">⏭</button>
+        <button id="previous" type="button" disabled aria-label="Forrige nummer"><img src="./design/previous.png" alt="" onerror="this.hidden=true"><span>Forrige</span></button>
+        <button id="play" class="primary" type="button"><img id="play-art" src="./design/play.png" alt="" onerror="this.hidden=true"><span id="play-label">Afspil aften</span></button>
+        <button id="next" type="button" disabled aria-label="Næste nummer"><img src="./design/next.png" alt="" onerror="this.hidden=true"><span>Næste</span></button>
       </div>
       <p id="status" role="status"></p>
     </div>
@@ -181,7 +192,7 @@ li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li butt
 [
 {%- assign separator = '' -%}
 {%- for file in site.static_files -%}
-  {%- assign prefix = file.path | slice: 0, 8 -%}
+  {%- assign prefix = file.path | slice: 0, 8 | downcase -%}
   {%- assign extension = file.extname | downcase -%}
   {%- if prefix == '/albums/' or extension == '.mp3' -%}
     {{ separator }}{{ file.path | remove_first: '/' | jsonify }}
@@ -467,8 +478,13 @@ function updateProgress() {
 function updateControls() {
   previous.disabled = trackIndex < 1;
   next.disabled = trackIndex < 0 || trackIndex + 1 >= album.tracks.length;
-  if (trackIndex < 0 || audio.ended) play.textContent = '▶ Afspil aften';
-  else play.textContent = audio.paused ? '▶ Afspil' : 'Ⅱ Pause';
+  const playing = trackIndex >= 0 && !audio.paused && !audio.ended;
+  const label = trackIndex < 0 || audio.ended ? 'Afspil aften' : playing ? 'Pause' : 'Afspil';
+  document.querySelector('#play-label').textContent = label;
+  const art = document.querySelector('#play-art');
+  const src = './design/' + (playing ? 'pause' : 'play') + '.png';
+  if (art.getAttribute('src') !== src) { art.hidden = false; art.src = src; }
+  play.setAttribute('aria-label', label);
   selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
 }
 
