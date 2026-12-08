@@ -6,144 +6,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hør stemmer nu! · Open Voices Allerød</title>
-<meta name="theme-color" content="#241a18">
+<meta name="theme-color" content="#101413">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hør stemmer nu!">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <style>
-:root {
-  color-scheme: light;
-  --ink: #321b16;
-  --paper: #fff3db;
-  --muted: #704b3b;
-  --red: #912d34;
-  font: 1rem system-ui, sans-serif;
-}
-* { box-sizing: border-box }
-[hidden] { display: none !important }
-body {
-  min-height: 100vh;
-  margin: 0;
-  color: var(--ink);
-  background: radial-gradient(ellipse at 42% 0%, #fff8e9 0%, transparent 58%),
-              linear-gradient(155deg, #f3debd, #dfc5a5 75%, #caae8f);
-}
-main { width: min(100% - 1.5rem, 62rem); margin: clamp(1.25rem, 4vw, 3rem) auto }
-header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.2rem }
-header small { color: var(--muted); font-weight: 750 }
-h1 { margin: .15rem 0 0; font: 800 clamp(2.4rem, 7vw, 4.5rem)/.98 Georgia, serif; letter-spacing: -.05em }
-a { color: inherit; text-underline-offset: .22em }
-.selector { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; margin-bottom: .85rem }
-label { font-weight: 750 }
-select, button { font: inherit; color: inherit; min-height: 2.75rem }
-select { width: 100%; padding: .5rem .7rem; border: 1px solid #9a6b51; border-radius: .65rem; background: #fff9eb }
-button { cursor: pointer }
-:focus-visible { outline: 3px solid #166563; outline-offset: 3px }
-.cabinet {
-  padding: clamp(.6rem, 2.5vw, 1.55rem);
-  border: 1px solid #4e291a;
-  border-radius: clamp(1.35rem, 4vw, 2.3rem);
-  background: repeating-linear-gradient(3deg, #411b101a 0 1px, transparent 2px 6px),
-              linear-gradient(160deg, #b2764c, #7a422a 45%, #552c21);
-  box-shadow: inset 0 2px 0 #f7c595a8, inset 0 -7px 12px #2c130b91, 0 20px 34px #5c371e4d;
-}
-.deck {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: clamp(.9rem, 3vw, 1.8rem);
-  align-items: center;
-  padding: clamp(.8rem, 3vw, 1.6rem);
-  border-radius: clamp(.95rem, 3vw, 1.6rem);
-  border: 1px solid #4e291a;
-  background: linear-gradient(155deg, #fff4d8, #eac89c);
-  box-shadow: inset 0 2px #fff8e7, 0 4px 10px #391c176b;
-}
-.cover {
-  display: grid; place-items: center; position: relative; aspect-ratio: 1;
-  isolation: isolate; overflow: hidden;
-  border: 3px solid #754536;
-  border-radius: clamp(.8rem, 2vw, 1.25rem);
-  background: radial-gradient(ellipse at 45% 28%, #eaac65, #ae5942 48%, #53232c 85%);
-  box-shadow: 0 7px 14px #63392359, inset 0 0 15px #47233375;
-}
-.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.cover-art { display: grid; justify-items: center; gap: .5rem; color: #fff4d8; text-align: center; font: 700 clamp(1rem, 4vw, 2rem)/1 Georgia, serif; text-shadow: 0 2px 2px #64292d }
-.microphone { position: relative; display: block; width: clamp(2.25rem, 7vw, 4.25rem); aspect-ratio: .74; margin: 0 0 1.45rem; border: .22rem solid #f8dca4; border-radius: 45%; background: repeating-linear-gradient(#271d1f 0 3px, transparent 3px 7px), linear-gradient(100deg,#754831,#edac61,#4d312a); box-shadow: inset 0 0 0 .16rem #542c2c, 0 .45rem .8rem #5a292d88 }
-.microphone::before, .microphone::after { content: ''; position: absolute; left: 50%; translate: -50%; background: #f0bf7a }
-.microphone::before { top: 100%; width: .32rem; height: 1.25rem }
-.microphone::after { top: calc(100% + 1.2rem); width: 125%; height: .3rem; border-radius: 1rem }
-h2 { margin: 0; font: 700 clamp(1.1rem, 3.2vw, 1.65rem)/1.15 Georgia, serif }
-#album-info { margin: .3rem 0 .7rem; color: var(--muted); font-size: .9rem }
-.display { min-height: 6rem; padding: .7rem .85rem; border-radius: .75rem; background: linear-gradient(140deg, #302528, #261e24); color: #fff1d2; box-shadow: inset 0 2px 7px #130e11, 0 1px 0 #fff0d6; overflow-wrap: anywhere }
-#now-playing { margin: 0; color: #ffd18b; font-size: .78rem; font-weight: 750 }
-#current { margin: .24rem 0; font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 760 }
-#recording-info, #track-info { margin: .22rem 0 0; font-size: .84rem; color: #f0d7b7 }
-.progress { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem; align-items: center; gap: .35rem; margin-top: .5rem; font-size: .8rem; font-variant-numeric: tabular-nums }
-.progress span:last-child { text-align: right }
-input[type=range] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--red) }
-.controls { display: grid; grid-template-columns: 1fr 1.65fr 1fr; gap: .4rem; margin-top: .25rem }
-.controls button { padding: .45rem .25rem; border: 1px solid #a47755; border-radius: .65rem; background: linear-gradient(#fff9e8, #efd5a8); box-shadow: inset 0 1px #fff, 0 2px #ad7953; font-weight: 750 }
-.controls .primary { color: #fff8e9; border-color: #74202b; background: linear-gradient(#ac4146, #872934); box-shadow: inset 0 1px #eb8c7b, 0 2px #61202a }
-.controls button:disabled { opacity: .48; cursor: default }
-#status { margin: .65rem 0 0; font-size: .87rem }
-#status:empty, #recording-info:empty, #track-info:empty { display: none }
-.playlist { margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: #fff3dd; box-shadow: 0 6px 20px #65432120 }
-ol { margin: .55rem 0 0; padding: 0; list-style: none }
-li + li { border-top: 1px solid #e4cbb1 }
-li button { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .45rem .7rem; border: 0; border-radius: .6rem; background: transparent }
-li button:hover { background: #f2dfc2 }
-li button[aria-current="true"] { background: #f3d09d; font-weight: 750 }
-.track-number { min-width: 1.5rem; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums }
-@media (max-width: 38rem) {
-  .deck { grid-template-columns: 1fr }
-  .cover { width: min(100%, 13rem); margin-inline: auto }
-}
-
-/* Mobile-first app presentation */
-:root {--ink:#fff1df;--paper:#241a18;--muted:#d5bba0;--red:#e9b86c;color-scheme:dark}
-body {background:radial-gradient(ellipse at top,#584032,#241a18 65%);padding-bottom:env(safe-area-inset-bottom)}
-main {width:min(100% - 2rem, 56rem);margin:1.4rem auto 2rem}
-header {align-items:center} header small {letter-spacing:.13em;text-transform:uppercase;font-size:.7rem}
-h1 {font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.04em}
-.install {border:1px solid #a87c55;background:#422f26;border-radius:999px;padding:.5rem .85rem;font-size:.85rem;color:#ffe1b4}
-#install-help {background:#49352b;padding:.8rem;border-radius:.75rem;line-height:1.5}
-.selector {display:block}.selector label {display:block;margin-bottom:.35rem;font-size:.8rem;color:var(--muted)}
-select {min-height:3.2rem;background:#3c2b25;color:#fff1df;border-color:#805f48;border-radius:.8rem;font-size:1rem}
-.cabinet {background:#34251f;border:1px solid #79543d;box-shadow:0 12px 35px #130b0860;padding:1rem;border-radius:1.5rem}
-.deck {background:transparent;box-shadow:none;border:0;padding:0;gap:1.25rem}
-.cover {border:1px solid #b98658;border-radius:1.1rem;width:100%;max-width:22rem;margin:auto}
-.display {background:transparent;box-shadow:none;padding:.6rem 0;min-height:4rem}
-#current {font-size:clamp(1.3rem,5vw,1.8rem)} #album-info {color:#d5bba0}
-.controls {grid-template-columns:1fr 2.4fr 1fr;gap:.65rem;align-items:center;margin-top:.7rem}
-.controls button {min-height:3.6rem;border:1px solid #806047;background:#493328;box-shadow:none;color:#ffe5bd;border-radius:1rem;font-size:1.25rem}
-.controls .primary {background:#e9b86c;color:#2c1c15;border:0;box-shadow:none;font-size:1rem;min-height:4rem}
-.playlist {background:#30221d;border:1px solid #604432;padding:1rem;box-shadow:none}
-li+li {border-color:#513b30} li button {min-height:3.2rem;color:#fff1df} li button:hover {background:#493328} li button[aria-current="true"] {background:#62442e;color:#ffe3b3}
-.progress {color:#d5bba0} input[type=range] {min-height:2.5rem}
-@media(max-width:38rem){main{width:calc(100% - 1.25rem);margin:.9rem auto 1.5rem}header{gap:.5rem}header h1{font-size:2rem}.cabinet{padding:.85rem}.deck{grid-template-columns:1fr;gap:.9rem}.cover{width:min(100%, 55vw, 14rem)}.deck>div:nth-child(2){min-width:0} .display{min-height:3rem} #title{font-size:1.15rem} .playlist{padding:.75rem} .controls button{min-height:3.4rem}.controls .primary{min-height:3.65rem}}
-@media (display-mode:standalone){#install{display:none}}
-/* DESIGN EDITION: replace the files in design/ without editing the player. */
-body { background-image: linear-gradient(#241a1866,#241a1899),url('./design/background.webp?v={{ site.time | date: "%s" }}'); background-size:cover; background-position:center; background-attachment:fixed; }
-.brand-logo {display:block;width:min(100%,24rem);height:auto;max-height:7rem;object-fit:contain;object-position:left center;}
-.design-banner {width:100%;height:auto;max-height:12rem;object-fit:cover;border-radius:1rem;margin:0 0 1rem;display:block;}
-.cover-fallback-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-.controls button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem;min-height:4.2rem;}
-.controls button img {width:3rem;height:3rem;object-fit:contain;display:block;}
-.controls .primary img {width:3.4rem;height:3.4rem;}
-.controls button span {font-size:.77rem;line-height:1.15;}
-@media(max-width:38rem){.brand-logo{max-width:15rem;max-height:4rem}.design-banner{max-height:6rem}body{background-attachment:scroll}}
-
-/* Design Edition 2 — compact player, independent artwork */
-main{max-width:52rem;margin: .8rem auto 1.5rem} header{margin-bottom:.65rem;flex-wrap:nowrap;gap:.5rem} header>div{min-width:0} header small{font-size:.65rem} .brand-logo{width:min(100%,20rem);max-height:4.2rem} h1{font-family:system-ui;font-size:clamp(1.45rem,5vw,2.4rem)} .install{white-space:nowrap;min-height:44px;font-size:.78rem}
-.selector{margin-bottom:.5rem} .selector label{font-size:.72rem} select{min-height:44px} .album-browser{margin-bottom:.8rem} #album-cards{display:flex;gap:.55rem;overflow-x:auto;padding:.2rem .1rem .5rem;scroll-snap-type:x proximity} .album-card{flex:0 0 8.3rem;display:grid;gap:.35rem;text-align:left;background:#372923;border:1px solid #6f5342;border-radius:.9rem;padding:.45rem;scroll-snap-align:start;color:var(--ink)} .album-card[aria-pressed=true]{border:2px solid #e9b86c;background:#523b2b;padding:calc(.45rem - 1px)} .album-card img{width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:.5rem;background:#493328} .album-card strong{font-size:.8rem;line-height:1.2} .album-card small{font-size:.7rem;color:var(--muted)}
-.cabinet{padding:.75rem;border-radius:1.15rem;background:#2c211ded} .deck{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:1rem} .cover{max-width:17rem;border-radius:.85rem} #title{font:650 .95rem system-ui;color:#e9b86c} #album-info{font-size:.75rem;margin:.25rem 0} .display{min-height:0;padding:.3rem 0} #current{font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.12} #recording-info,#track-info{font-size:.75rem} .progress{margin-top:.15rem} .controls{grid-template-columns:1fr 1.25fr 1fr;gap:.65rem;margin-top:.25rem} .controls button,.controls .primary{border:0;background:transparent;box-shadow:none;min-height:56px;padding:.2rem;color:#ffe5bd} .controls button img{width:3.1rem;height:3.1rem;filter:drop-shadow(0 5px 3px #100905aa)} .controls .primary img{width:3.9rem;height:3.9rem} .controls button:active img{transform:translateY(3px);filter:none} .controls button span{font-size:.7rem} .cover-choice{display:flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.72rem;font-weight:400;margin-top:.4rem;min-height:28px} .cover-choice input{accent-color:#e9b86c;width:1rem;height:1rem} .playlist{margin-top:.7rem;padding:.75rem} .playlist h2{font:700 1rem system-ui} li button{min-height:44px;font-size:.9rem} #tracks{margin-top:.35rem}
-@media(max-width:38rem){main{width:calc(100% - 1.1rem);margin:.55rem auto 1rem} .brand-logo{max-height:3.2rem;max-width:12rem} .deck{grid-template-columns:1fr;gap:.55rem} .cover{width:min(48vw,12rem);margin:auto} .album-card{flex-basis:7rem} .album-card img{aspect-ratio:2} .controls{max-width:22rem;margin-inline:auto} .display{min-height:0} .cabinet{padding:.65rem} #title,#album-info,.display{text-align:center} .cover-choice{justify-content:center} }
-
+:root{color-scheme:dark;--bg:#101413;--panel:#1b2220;--ink:#f5f8f6;--muted:#a9b5b0;--accent:#59e3a0;font:16px system-ui,-apple-system,sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink)}button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}main{max-width:1120px;margin:auto;padding:24px 32px 160px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}header small{font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.05em;margin:4px 0}.brand-logo{display:block;width:230px;max-width:55vw;max-height:64px;object-fit:contain;object-position:left}.install{border:1px solid #53615b;background:transparent;border-radius:30px;padding:10px 15px;font-size:12px;min-height:44px}#install-help{padding:16px;background:var(--panel);border-radius:12px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:800}.hero{padding:24px;background:linear-gradient(115deg,#274d40,#172521);border-radius:20px;margin-bottom:28px;display:flex;gap:22px;align-items:center}.hero img{width:128px;aspect-ratio:1;object-fit:cover;border-radius:10px;box-shadow:0 12px 30px #0006}.hero h2{font-size:clamp(24px,5vw,40px);margin:5px 0;letter-spacing:-.05em}.hero p{color:var(--muted);margin:0 0 15px}.pill{border:0;border-radius:30px;padding:12px 20px;background:var(--accent);color:#082019;font-weight:800;min-height:44px}.section-title{font-size:24px;letter-spacing:-.04em;margin:0 0 16px}.selector{margin-bottom:20px;display:flex;align-items:center;gap:10px}.selector label{font-size:13px;color:var(--muted)}select{background:var(--panel);border:1px solid #3b4943;color:var(--ink);padding:10px;border-radius:8px;min-width:0;max-width:100%;min-height:44px}#album-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.album-card{display:flex;flex-direction:column;gap:7px;min-width:0;text-align:left;background:#1a211e;border:1px solid transparent;border-radius:12px;padding:12px}.album-card:hover,.album-card[aria-pressed=true]{background:#293730;border-color:#446556}.album-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#283b33}.album-card strong{font-size:15px}.album-card small{color:var(--muted);font-size:12px}.cabinet{margin-top:0}.deck{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:center;gap:40px}.cover{aspect-ratio:1;position:relative;background:linear-gradient(145deg,#2c5948,#15251e);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px #0005}.cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.cover-art{height:100%;display:grid;place-items:center;font-size:48px;color:var(--accent)}#title{font-size:14px;color:var(--accent);margin:0 0 5px}#album-info,#recording-info,#track-info{color:var(--muted);font-size:13px;margin:6px 0}#current{font-size:clamp(24px,5vw,42px);line-height:1.12;letter-spacing:-.04em;font-weight:800;margin:18px 0 4px;overflow-wrap:anywhere}#now-playing{color:var(--muted);font-size:12px;margin:18px 0 0}.progress{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin:24px 0 12px}input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}.controls{display:flex;align-items:center;justify-content:center;gap:26px}.controls button{border:0;background:transparent;min-width:48px;min-height:48px;font-size:27px}.controls .primary{background:var(--accent);color:#09221a;border-radius:50%;width:68px;height:68px;font-size:30px}.controls button:hover:not(:disabled){transform:scale(1.05)}.cover-choice{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:18px;min-height:36px}.cover-choice input{accent-color:var(--accent)}#status{font-size:13px;color:#ffce85}.playlist{margin-top:28px}.playlist h2{font-size:23px;margin-bottom:8px}ol{list-style:none;padding:0;margin:0}li button{width:100%;display:flex;align-items:center;text-align:left;gap:14px;border:0;background:transparent;padding:14px 10px;min-height:54px;border-radius:8px}li+li{border-top:1px solid #ffffff0b}li button:hover,li button[aria-current=true]{background:#25342d}li button[aria-current=true]{color:var(--accent)}.track-number{width:27px;color:var(--muted);font-size:13px}.track-title{flex:1;overflow-wrap:anywhere}.track-title:after{content:''}.bottom{position:fixed;bottom:0;left:0;right:0;background:#111917f5;border-top:1px solid #33433b;z-index:5;padding:8px 18px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}.mini{display:flex;align-items:center;gap:12px;max-width:1056px;margin:auto;padding:8px;background:#263a30;border-radius:12px}.mini img{width:48px;height:48px;object-fit:cover;border-radius:6px}.mini-text{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0}.mini-text strong,.mini-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-text small{color:var(--muted);font-size:12px;margin-top:3px}.mini>button:last-child{border:0;background:var(--accent);color:#082019;border-radius:50%;width:44px;height:44px;font-size:20px}.nav{display:flex;justify-content:center;gap:clamp(20px,12vw,110px);margin-top:6px}.nav button{display:grid;place-items:center;gap:3px;background:none;border:0;color:var(--muted);font-size:11px;min-width:64px;min-height:48px}.nav button span{font-size:21px;line-height:1}.nav button[aria-selected=true]{color:var(--accent);font-weight:700}.back{border:0;background:transparent;padding:8px 0 18px;color:var(--muted);font-weight:600}.version{color:var(--muted);font-size:10px;margin-top:26px}.track-count{color:var(--muted);font-size:13px}.cover-art span{font-size:22px}.design-custom{background-image:linear-gradient(#101413ee,#101413f7),url('./design/background.webp?v={{ site.time | date: "%s" }}');background-size:cover;background-attachment:fixed}
+@media(max-width:600px){main{padding:16px 16px 158px}header{margin-bottom:18px}.hero{padding:15px;gap:14px;margin-bottom:22px}.hero img{width:94px}.hero h2{font-size:23px}.hero p{font-size:12px}.pill{padding:10px 13px;font-size:13px}#album-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.album-card{padding:9px}.section-title{font-size:21px}.selector{display:none}.deck{grid-template-columns:1fr;gap:20px}.cover{width:min(100%,76vw,310px);margin:auto}#current{font-size:27px;margin-top:12px}.progress{margin-top:16px}.controls{gap:36px}.bottom{padding-inline:10px}.cover-choice{justify-content:center}.playlist{margin-top:12px}}@media(display-mode:standalone){#install{display:none}}
 </style>
 </head>
-<body>
+<body class="design-custom">
 <main>
 <header>
   <div><small>Open Voices Allerød</small><h1><img class="brand-logo" src="./design/logo.png?v={{ site.time | date: '%s' }}" alt="Hør stemmer nu!" onerror="this.replaceWith(document.createTextNode('Hør stemmer nu!'))"></h1></div>
@@ -153,16 +27,16 @@ main{max-width:52rem;margin: .8rem auto 1.5rem} header{margin-bottom:.65rem;flex
 <p id="install-help" hidden>På iPhone: Åbn siden i Safari, tryk Del og vælg Føj til hjemmeskærm. På Android: Åbn i Chrome og vælg Installér app eller Føj til startskærm i menuen.</p>
 <p id="empty">Der er endnu ingen koraftener i albumoversigten.</p>
 <div id="catalog" hidden>
-<div class="selector">
+<div id="home-view"><section class="hero"><img id="hero-cover" alt=""><div><div class="eyebrow">Seneste koraften</div><h2 id="hero-title"></h2><p id="hero-count"></p><button id="hero-play" class="pill">▶ Afspil hele aftenen</button></div></section><h2 class="section-title">Dine koraftener</h2><div class="selector">
   <label for="albums">Koraften</label>
   <select id="albums"></select>
 </div>
-<section class="album-browser" aria-label="Koraftener"><div id="album-cards"></div></section>
-<section class="cabinet" aria-labelledby="title">
+<section class="album-browser" aria-label="Koraftener"><div id="album-cards"></div></section></div>
+<div id="player-view" hidden><button class="back" id="back-home">‹ Koraftener</button><section class="cabinet" aria-labelledby="title">
   <div class="deck">
     <div class="cover">
       <div id="cover-fallback" class="cover-art" aria-hidden="true">
-        <span class="microphone"></span><span>Open Voices</span><img class="cover-fallback-image" src="./design/default-cover.jpg?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true">
+        <span>♫ Open Voices</span>
       </div>
       <img id="cover" alt="" hidden>
     </div>
@@ -182,20 +56,19 @@ main{max-width:52rem;margin: .8rem auto 1.5rem} header{margin-bottom:.65rem;flex
         <span id="total" aria-hidden="true">0:00</span>
       </div>
       <div class="controls">
-        <button id="previous" type="button" disabled aria-label="Forrige nummer"><img src="./design/previous.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span>Forrige</span></button>
-        <button id="play" class="primary" type="button"><img id="play-art" src="./design/play.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span id="play-label">Afspil aften</span></button>
-        <button id="next" type="button" disabled aria-label="Næste nummer"><img src="./design/next.png?v={{ site.time | date: '%s' }}" alt="" onerror="this.hidden=true"><span>Næste</span></button>
+        <button id="previous" type="button" disabled aria-label="Forrige nummer">|◀</button><button id="play" class="primary" type="button" aria-label="Afspil"><span id="play-art">▶</span></button><button id="next" type="button" disabled aria-label="Næste nummer">▶|</button>
       </div>
       <p id="status" role="status"></p>
       <label class="cover-choice"><input id="standard-cover" type="checkbox"> Brug standardcover</label>
     </div>
   </div>
-</section>
-<section class="playlist" aria-labelledby="playlist-title">
-  <h2 id="playlist-title">Aftenens numre</h2>
+</section></div>
+<section class="playlist" id="queue-view" hidden aria-labelledby="playlist-title">
+  <h2 id="playlist-title">Aftenens numre</h2><p id="queue-info" class="track-count"></p><button id="queue-play" class="pill">▶ Afspil hele aftenen</button>
   <ol id="tracks"></ol>
 </section>
-</div>
+<div class="bottom"><div class="mini"><img id="mini-cover" alt=""><button class="mini-text" id="mini-open"><strong id="mini-title">Vælg en koraften</strong><small id="mini-sub">Open Voices Allerød</small></button><button id="mini-play" aria-label="Afspil">▶</button></div><nav class="nav" aria-label="Navigation"><button data-view="home" aria-selected="true"><span>▦</span>Album</button><button data-view="player" aria-selected="false"><span>◉</span>Afspiller</button><button data-view="queue" aria-selected="false"><span>☰</span>Numre</button></nav></div>
+<p class="version">Streaming Edition 3.0 · Open Voices Allerød</p></div>
 </main>
 <script id="album-files" type="application/json">
 [
@@ -437,7 +310,7 @@ for (const album of archivedAlbums) {
   }
 }
 // Prefer cover.jpg if the album folder contains more than one supported cover.
-for (const path of [...folderPaths].sort()) {
+for (const path of [...folderPaths].sort((a,b)=>(/cover\.jpg$/i.test(b)?1:0)-(/cover\.jpg$/i.test(a)?1:0)||a.localeCompare(b))) {
   const match = /^albums\/([^/]+)\/cover\.(jpg|jpeg|png|webp)$/i.exec(path);
   const evening = match && folderAlbums.get(folderDate(match[1]));
   if (evening && !evening.cover) {
@@ -446,24 +319,31 @@ for (const path of [...folderPaths].sort()) {
 }
 const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id));
 
-const defaultArtwork = './design/default-cover.jpg?v={{ site.time | date: "%s" }}';
+const stamp = '{{ site.time | date: "%s" }}';
+const version = /^\d+$/.test(stamp) ? stamp : String(Date.now());
+const defaultArtwork = './design/default-cover.jpg?v='+version;
+const emergencyArtwork = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#365e4d"/><stop offset="1" stop-color="#14251e"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="170" r="78" fill="none" stroke="#69e0a4" stroke-width="3"/><path d="M172 185v-55a28 28 0 0156 0v55a28 28 0 01-56 0M155 181a45 45 0 0090 0M200 226v34M174 260h52" stroke="#69e0a4" stroke-width="9" fill="none" stroke-linecap="round"/><text x="200" y="310" text-anchor="middle" fill="white" font-family="sans-serif" font-size="25">OPEN VOICES</text></svg>`);
+function setArtwork(img, source){ const choices=[...new Set([source,defaultArtwork,emergencyArtwork].filter(Boolean))]; let i=0; img.onerror=()=>{if(++i<choices.length)img.src=choices[i];}; img.src=choices[0]; }
+function albumArt(entry){return standardCover.checked?defaultArtwork:(entry.cover||entry.embedded||defaultArtwork);}
+
 const standardCover = document.querySelector('#standard-cover');
-try { standardCover.checked = localStorage.getItem('standard-cover') === 'true'; } catch {}
+try { standardCover.checked = localStorage.getItem('streaming-standard-cover') === 'true'; } catch {}
 const cards = document.querySelector('#album-cards');
 function refreshCards(){
   for(const button of cards.children){
     const entry = albums.find(a=>a.id===button.dataset.id);
     button.setAttribute('aria-pressed',String(entry.id===select.value));
     const img=button.querySelector('img');
-    const src=standardCover.checked ? defaultArtwork : (entry.cover || defaultArtwork);
-    if(img.getAttribute('src')!==src) img.src=src;
+    const src=albumArt(entry);
+    if(img.dataset.art!==src){img.dataset.art=src;setArtwork(img,src);}
   }
+  const latest=albums[0]; if(latest){const img=document.querySelector('#hero-cover');const src=albumArt(latest);if(img.dataset.art!==src){img.dataset.art=src;setArtwork(img,src);}}
 }
 standardCover.addEventListener('change',()=>{
-  try {localStorage.setItem('standard-cover',String(standardCover.checked));}catch{}
+  try {localStorage.setItem('streaming-standard-cover',String(standardCover.checked));}catch{}
   if(!album)return;
   refreshCards();
-  showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork),album.title);
+  showCover(albumArt(album),album.title);
   if(trackIndex>=0 && !standardCover.checked) void loadTrackMetadata(album.tracks[trackIndex],playbackRequest);
 });
 const select = document.querySelector('#albums');
@@ -483,6 +363,7 @@ const trackInfo = document.querySelector('#track-info');
 const recordingInfo = document.querySelector('#recording-info');
 const readerScript = document.querySelector('#id3-reader');
 const tagReaderReady = new Promise(resolve => {
+  setTimeout(()=>resolve(null),12000);
   if (window.jsmediatags) resolve(window.jsmediatags);
   else {
     readerScript.addEventListener('load', () => resolve(window.jsmediatags), { once: true });
@@ -516,27 +397,18 @@ function updateControls() {
   next.disabled = trackIndex < 0 || trackIndex + 1 >= album.tracks.length;
   const playing = trackIndex >= 0 && !audio.paused && !audio.ended;
   const label = trackIndex < 0 || audio.ended ? 'Afspil aften' : playing ? 'Pause' : 'Afspil';
-  document.querySelector('#play-label').textContent = label;
-  const art = document.querySelector('#play-art');
-  const src = './design/' + (playing ? 'pause' : 'play') + '.png?v={{ site.time | date: "%s" }}';
-  if (art.getAttribute('src') !== src) { art.hidden = false; art.src = src; }
+  document.querySelector('#play-art').textContent=playing?'Ⅱ':'▶';
+  document.querySelector('#mini-play').textContent=playing?'Ⅱ':'▶';
+  document.querySelector('#mini-play').setAttribute('aria-label',label);
   play.setAttribute('aria-label', label);
   selectedTrack.textContent = audio.paused ? 'Valgt nummer' : 'Spiller nu';
 }
 
-function showCover(src, title) {
-  if (pictureUrl && pictureUrl !== src) {
-    URL.revokeObjectURL(pictureUrl);
-    pictureUrl = undefined;
-  }
-  if (src && cover.getAttribute('src') === src) return;
-  cover.hidden = true;
-  coverFallback.hidden = false;
-  cover.removeAttribute('src');
-  if (src) {
-    cover.alt = 'Cover til ' + title;
-    cover.src = src;
-  }
+function showCover(src,title){
+  const source=src||defaultArtwork;
+  cover.alt='Cover til '+title;
+  if(cover.dataset.art!==source){cover.dataset.art=source;setArtwork(cover,source);}
+  const mini=document.querySelector('#mini-cover');if(mini.dataset.art!==source){mini.dataset.art=source;setArtwork(mini,source);}
 }
 
 function showTrackMetadata(track, tags = {}) {
@@ -544,16 +416,17 @@ function showTrackMetadata(track, tags = {}) {
   const performer = tags.artist?.trim() || artist;
   const recording = tags.album?.trim() || album.title;
   current.textContent = songTitle;
+  document.querySelector('#mini-title').textContent=songTitle; document.querySelector('#mini-sub').textContent=performer;
   recordingInfo.textContent = performer;
   list.children[trackIndex].querySelector('.track-title').textContent = songTitle;
 
   const picture = tags.picture;
-  let artwork = standardCover.checked ? defaultArtwork : album.cover;
+  let artwork = albumArt(album);
   if (!standardCover.checked && !album.cover && picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
     const blob = new Blob([Uint8Array.from(picture.data)], { type: picture.format });
     const embeddedCover = URL.createObjectURL(blob);
     showCover(embeddedCover, recording);
-    pictureUrl = embeddedCover;
+    if(pictureUrl) URL.revokeObjectURL(pictureUrl); pictureUrl = embeddedCover;
     artwork = embeddedCover;
   } else {
     showCover(artwork || defaultArtwork, recording);
@@ -595,9 +468,11 @@ function showAlbum() {
   refreshCards();
   document.querySelector('#title').textContent = album.title;
   document.querySelector('#album-info').textContent = artist + ' · ' + album.tracks.length + ' numre';
-  showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork), album.title);
+  document.querySelector('#queue-info').textContent=album.title+' · '+album.tracks.length+' numre';
+  showCover(albumArt(album), album.title);
   selectedTrack.hidden = true;
   current.textContent = 'Klar til afspilning';
+  document.querySelector('#mini-title').textContent=album.title;document.querySelector('#mini-sub').textContent=album.tracks.length+' numre';
   recordingInfo.textContent = '';
   trackInfo.textContent = '';
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
@@ -614,7 +489,7 @@ function showAlbum() {
     title.className = 'track-title';
     title.textContent = track.title;
     button.append(number, title);
-    button.addEventListener('click', () => playTrack(index));
+    button.addEventListener('click', () => {playTrack(index);setView('player');});
     row.append(button);
     list.append(row);
   });
@@ -659,6 +534,19 @@ function openLinkedAlbum() {
   showAlbum();
 }
 
+function setView(view){
+  for(const name of ['home','player','queue'])document.querySelector('#'+name+'-view').hidden=name!==view;
+  for(const b of document.querySelectorAll('.nav button'))b.setAttribute('aria-selected',String(b.dataset.view===view));
+  window.scrollTo(0,0);
+}
+async function populateAlbumArtwork(){
+  const reader=await tagReaderReady;if(!reader)return;
+  async function readPicture(track){return new Promise(resolve=>{let settled=false;const finish=v=>{if(!settled){settled=true;resolve(v);}};setTimeout(()=>finish(null),9000);try{const read=new reader.Reader(new URL(track.src,location.href).href);read.setTagsToRead(['picture']).read({onSuccess:r=>finish(r.tags.picture),onError:()=>finish(null)});}catch{finish(null);}});}
+  // Read only the first two tracks per album, not the entire music collection.
+  const pending=albums.filter(a=>!a.cover);let cursor=0;
+  async function worker(){while(cursor<pending.length){const entry=pending[cursor++];for(const track of entry.tracks.slice(0,2)){const pic=await readPicture(track);if(pic?.data?.length&&/^image\/(jpeg|png|webp|gif)$/i.test(pic.format)){entry.embedded=URL.createObjectURL(new Blob([Uint8Array.from(pic.data)],{type:pic.format}));refreshCards();if(album===entry&&trackIndex<0&&!standardCover.checked)showCover(albumArt(entry),entry.title);break;}}}}
+  await Promise.all([worker(),worker()]);
+}
 if (albums.length) {
   document.querySelector('#catalog').hidden = false;
   document.querySelector('#empty').hidden = true;
@@ -666,22 +554,16 @@ if (albums.length) {
 
   for(const entry of albums){
     const button=document.createElement('button');button.type='button';button.className='album-card';button.dataset.id=entry.id;
-    const image=document.createElement('img');image.alt='';image.loading='lazy';image.addEventListener('error',()=>{if(image.getAttribute('src')!==defaultArtwork)image.src=defaultArtwork;});
+    const image=document.createElement('img');image.alt='';image.loading='lazy';
     const title=document.createElement('strong');title.textContent=entry.title.replace('Koraften · ','');
     const count=document.createElement('small');count.textContent=entry.tracks.length+' numre';
-    button.append(image,title,count);button.addEventListener('click',()=>{if(select.value!==entry.id){select.value=entry.id;select.dispatchEvent(new Event('change'));}});cards.append(button);
+    button.append(image,title,count);button.addEventListener('click',()=>{if(select.value!==entry.id){select.value=entry.id;select.dispatchEvent(new Event('change'));}setView('queue');});cards.append(button);
   }
   cover.addEventListener('load',  () => {
     cover.hidden = false;
     coverFallback.hidden = true;
   });
-  cover.addEventListener('error', () => {
-    if (pictureUrl) showCover(standardCover.checked ? defaultArtwork : (album.cover || defaultArtwork), album.title);
-    else {
-      cover.hidden = true;
-      coverFallback.hidden = false;
-    }
-  });
+
   for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'emptied']) {
     audio.addEventListener(event, updateProgress);
   }
@@ -692,6 +574,15 @@ if (albums.length) {
     if (!seek.disabled) audio.currentTime = Math.min(Number(seek.value), audio.duration);
   });
   openLinkedAlbum();
+  document.querySelector('#hero-title').textContent=albums[0].title.replace('Koraften · ','');
+  document.querySelector('#hero-count').textContent=albums[0].tracks.length+' numre · Open Voices Allerød';
+  document.querySelector('#hero-play').onclick=()=>{if(select.value!==albums[0].id){select.value=albums[0].id;select.dispatchEvent(new Event('change'));}playTrack(0);setView('player');};
+  document.querySelector('#mini-play').onclick=()=>play.click();
+  document.querySelector('#queue-play').onclick=()=>{playTrack(0);setView('player');};
+  document.querySelector('#mini-open').onclick=()=>setView('player');
+  document.querySelector('#back-home').onclick=()=>setView('home');
+  for(const button of document.querySelectorAll('.nav button'))button.onclick=()=>setView(button.dataset.view);
+  void populateAlbumArtwork();
   addEventListener('popstate', openLinkedAlbum);
   select.addEventListener('change', () => {
     const link = new URL(location.href);
