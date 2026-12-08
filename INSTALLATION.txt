@@ -1,0 +1,17 @@
+HØR STEMMER NU! — DESIGN EDITION
+
+1. GitHub Desktop: Fetch origin / Pull origin hvis vist.
+2. Repository > Show in Explorer. Gem en kopi af den eksisterende index.html uden for repoet.
+3. Kopiér index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png og hele design-mappen fra ZIP ind i Kor-radio. Overskriv appfilerne. Rør ikke MP3-filer eller albums.
+4. Commit to main > Push origin. Kontrollér Actions og åbn radioen igen.
+
+DESIGN: Erstat billeder i design/ med samme navn og format.
+logo.png: 1000 x 300, transparent PNG
+banner.webp: 1200 x 400
+background.webp: 1080 x 1920
+default-cover.jpg: 1000 x 1000
+play.png, pause.png, previous.png, next.png: 256 x 256, transparent PNG
+Appikoner i roden: icon-192.png og icon-512.png.
+Albumcover: albums/ÅÅÅÅ-MM-DD/cover.jpg. Indlejret ID3-cover har forrang ved afspilning.
+Nye album: albums/ÅÅÅÅ-MM-DD/ med nummererede MP3-filer.
+Ved designændringer: Commit > Push; genindlæs, evt. inkognito.
