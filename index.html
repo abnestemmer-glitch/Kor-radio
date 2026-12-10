@@ -59,7 +59,7 @@
         <button id="previous" type="button" disabled aria-label="Forrige nummer">|◀</button><button id="play" class="primary" type="button" aria-label="Afspil"><span id="play-art">▶</span></button><button id="next" type="button" disabled aria-label="Næste nummer">▶|</button>
       </div>
       <p id="status" role="status"></p>
-      <label class="cover-choice"><input id="standard-cover" type="checkbox"> Brug standardcover</label>
+    
     </div>
   </div>
 </section></div>
@@ -68,7 +68,7 @@
   <ol id="tracks"></ol>
 </section>
 <div class="bottom"><div class="mini"><img id="mini-cover" alt=""><button class="mini-text" id="mini-open"><strong id="mini-title">Vælg en koraften</strong><small id="mini-sub">Open Voices Allerød</small></button><button id="mini-play" aria-label="Afspil">▶</button></div><nav class="nav" aria-label="Navigation"><button data-view="home" aria-selected="true"><span>▦</span>Album</button><button data-view="player" aria-selected="false"><span>◉</span>Afspiller</button><button data-view="queue" aria-selected="false"><span>☰</span>Numre</button></nav></div>
-<p class="version">Streaming Edition 3.0 · Open Voices Allerød</p></div>
+<p class="version">Streaming Edition 3.1 · Open Voices Allerød</p></div>
 </main>
 <script id="album-files" type="application/json">
 [
@@ -76,7 +76,7 @@
 {%- for file in site.static_files -%}
   {%- assign prefix = file.path | slice: 0, 8 | downcase -%}
   {%- assign extension = file.extname | downcase -%}
-  {%- if prefix == '/albums/' or extension == '.mp3' -%}
+  {%- if prefix == '/albums/' or extension == '.mp3' or file.path contains '/design/default-cover.' -%}
     {{ separator }}{{ file.path | remove_first: '/' | jsonify }}
     {%- assign separator = ',' -%}
   {%- endif -%}
@@ -321,13 +321,12 @@ const albums = [...folderAlbums.values()].sort((a, b) => b.id.localeCompare(a.id
 
 const stamp = '{{ site.time | date: "%s" }}';
 const version = /^\d+$/.test(stamp) ? stamp : String(Date.now());
-const defaultArtwork = './design/default-cover.jpg?v='+version;
+const defaultPath = ['jpg','jpeg','png','webp'].map(ext=>folderPaths.find(p=>p.toLowerCase()==='design/default-cover.'+ext)).find(Boolean) || 'design/default-cover.jpg';
+const defaultArtwork = './'+defaultPath.split('/').map(encodeURIComponent).join('/')+'?v='+version;
 const emergencyArtwork = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#365e4d"/><stop offset="1" stop-color="#14251e"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="170" r="78" fill="none" stroke="#69e0a4" stroke-width="3"/><path d="M172 185v-55a28 28 0 0156 0v55a28 28 0 01-56 0M155 181a45 45 0 0090 0M200 226v34M174 260h52" stroke="#69e0a4" stroke-width="9" fill="none" stroke-linecap="round"/><text x="200" y="310" text-anchor="middle" fill="white" font-family="sans-serif" font-size="25">OPEN VOICES</text></svg>`);
 function setArtwork(img, source){ const choices=[...new Set([source,defaultArtwork,emergencyArtwork].filter(Boolean))]; let i=0; img.onerror=()=>{if(++i<choices.length)img.src=choices[i];}; img.src=choices[0]; }
-function albumArt(entry){return standardCover.checked?defaultArtwork:(entry.cover||entry.embedded||defaultArtwork);}
+function albumArt(entry){return entry.cover||entry.embedded||defaultArtwork;}
 
-const standardCover = document.querySelector('#standard-cover');
-try { standardCover.checked = localStorage.getItem('streaming-standard-cover') === 'true'; } catch {}
 const cards = document.querySelector('#album-cards');
 function refreshCards(){
   for(const button of cards.children){
@@ -339,13 +338,6 @@ function refreshCards(){
   }
   const latest=albums[0]; if(latest){const img=document.querySelector('#hero-cover');const src=albumArt(latest);if(img.dataset.art!==src){img.dataset.art=src;setArtwork(img,src);}}
 }
-standardCover.addEventListener('change',()=>{
-  try {localStorage.setItem('streaming-standard-cover',String(standardCover.checked));}catch{}
-  if(!album)return;
-  refreshCards();
-  showCover(albumArt(album),album.title);
-  if(trackIndex>=0 && !standardCover.checked) void loadTrackMetadata(album.tracks[trackIndex],playbackRequest);
-});
 const select = document.querySelector('#albums');
 const audio = document.querySelector('#audio');
 const play = document.querySelector('#play');
@@ -422,7 +414,7 @@ function showTrackMetadata(track, tags = {}) {
 
   const picture = tags.picture;
   let artwork = albumArt(album);
-  if (!standardCover.checked && !album.cover && picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
+  if (!album.cover && picture?.data?.length && /^image\/(?:jpeg|png|webp|gif)$/i.test(picture.format)) {
     const blob = new Blob([Uint8Array.from(picture.data)], { type: picture.format });
     const embeddedCover = URL.createObjectURL(blob);
     showCover(embeddedCover, recording);
@@ -542,9 +534,15 @@ function setView(view){
 async function populateAlbumArtwork(){
   const reader=await tagReaderReady;if(!reader)return;
   async function readPicture(track){return new Promise(resolve=>{let settled=false;const finish=v=>{if(!settled){settled=true;resolve(v);}};setTimeout(()=>finish(null),9000);try{const read=new reader.Reader(new URL(track.src,location.href).href);read.setTagsToRead(['picture']).read({onSuccess:r=>finish(r.tags.picture),onError:()=>finish(null)});}catch{finish(null);}});}
-  // Read only the first two tracks per album, not the entire music collection.
-  const pending=albums.filter(a=>!a.cover);let cursor=0;
-  async function worker(){while(cursor<pending.length){const entry=pending[cursor++];for(const track of entry.tracks.slice(0,2)){const pic=await readPicture(track);if(pic?.data?.length&&/^image\/(jpeg|png|webp|gif)$/i.test(pic.format)){entry.embedded=URL.createObjectURL(new Blob([Uint8Array.from(pic.data)],{type:pic.format}));refreshCards();if(album===entry&&trackIndex<0&&!standardCover.checked)showCover(albumArt(entry),entry.title);break;}}}}
+  // Stop at the first valid embedded picture; try further tracks if needed.
+  const pending=await Promise.all(albums.map(async entry=>{
+    if(!entry.cover)return entry;
+    const valid=await new Promise(resolve=>{const img=new Image();let done=false;const finish=v=>{if(!done){done=true;resolve(v);}};img.onload=()=>finish(true);img.onerror=()=>finish(false);setTimeout(()=>finish(false),8000);img.src=entry.cover;});
+    if(valid)return null;
+    delete entry.cover;refreshCards();if(album===entry&&trackIndex<0)showCover(albumArt(entry),entry.title);return entry;
+  }));
+  const missing=pending.filter(Boolean);let cursor=0;
+  async function worker(){while(cursor<missing.length){const entry=missing[cursor++];for(const track of entry.tracks){const pic=await readPicture(track);if(pic?.data?.length&&/^image\/(jpeg|png|webp|gif)$/i.test(pic.format)){entry.embedded=URL.createObjectURL(new Blob([Uint8Array.from(pic.data)],{type:pic.format}));refreshCards();if(album===entry&&trackIndex<0)showCover(albumArt(entry),entry.title);break;}}}}
   await Promise.all([worker(),worker()]);
 }
 if (albums.length) {

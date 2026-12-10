@@ -1,5 +1,5 @@
 // Network first for HTML: never retain an old album list when online.
-const CACHE='hoer-stemmer-shell-streaming-v4';
+const CACHE='hoer-stemmer-shell-streaming-v5';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('hoer-stemmer-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{const r=e.request; if(r.method!=='GET'||r.mode!=='navigate'||new URL(r.url).origin!==self.location.origin)return;
